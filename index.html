@@ -1,0 +1,1462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f5eff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Planner">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>html{padding-top:env(safe-area-inset-top,0px)}body{margin:0}[hidden]{display:none!important}</style>
+<title>Daily Planner</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
+<style>
+/* Layout: phone-first single column, bottom tab bar, timetable rows with a time gutter and a colour bar per activity type. */
+:root {
+  --bg: #edf1f6; --surface: #ffffff; --ink: #0f1b2d; --muted: #58687f; --line: #d5dde8;
+  --accent: #1f5eff; --accent-ink: #ffffff; --soft: #e3ebff;
+  --ok: #1b8a57; --danger: #c62828;
+  --c-wash: #0e8f9c; --c-water: #2a78e0; --c-study: #7a4fd6; --c-sleep: #3b4cb8; --c-meal: #c47a1c; --c-other: #64748b; --c-appt: #d4531e; --c-bday: #c2307a;
+  --glass: rgba(255, 255, 255, 0.55); --glass-hi: rgba(255, 255, 255, 0.78); --glass-line: rgba(255, 255, 255, 0.9); --glass-inset: rgba(255, 255, 255, 0.7);
+  --glass-shadow: 0 8px 28px rgba(31, 60, 120, 0.13); --field: rgba(255, 255, 255, 0.7); --field-line: rgba(31, 60, 120, 0.18);
+  --blob-a: rgba(112, 156, 255, 0.65); --blob-b: rgba(104, 222, 205, 0.55); --blob-c: rgba(255, 184, 150, 0.6);
+  --hero-a: #1f5eff; --hero-b: #12b3c8; --alert-a: #e5532b; --alert-b: #f2943f;
+  --f-display: "Sora", "Segoe UI", system-ui, "Noto Sans Sinhala", "Noto Sans Tamil", "Iskoola Pota", "Nirmala UI", sans-serif;
+  --f-body: "Manrope", "Segoe UI", system-ui, "Noto Sans Sinhala", "Noto Sans Tamil", "Iskoola Pota", "Nirmala UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c1422; --surface: #141f33; --ink: #e8eef8; --muted: #93a3bc; --line: #25324a;
+    --accent: #7ea3ff; --accent-ink: #0c1422; --soft: #1b2a4a;
+    --ok: #4cc38a; --danger: #ff7b7b;
+    --c-wash: #35c2d0; --c-water: #6aa6ff; --c-study: #a98bff; --c-sleep: #8794ff; --c-meal: #e9a94f; --c-other: #94a3b8; --c-appt: #ff8a5c; --c-bday: #ff7eb6;
+    --glass: rgba(24, 37, 62, 0.55); --glass-hi: rgba(26, 40, 68, 0.8); --glass-line: rgba(255, 255, 255, 0.13); --glass-inset: rgba(255, 255, 255, 0.1);
+    --glass-shadow: 0 8px 28px rgba(0, 0, 0, 0.4); --field: rgba(255, 255, 255, 0.07); --field-line: rgba(255, 255, 255, 0.16);
+    --blob-a: rgba(37, 84, 220, 0.55); --blob-b: rgba(14, 154, 160, 0.4); --blob-c: rgba(124, 58, 237, 0.42);
+    --hero-a: #2f62ee; --hero-b: #0f9fb0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c1422; --surface: #141f33; --ink: #e8eef8; --muted: #93a3bc; --line: #25324a;
+  --accent: #7ea3ff; --accent-ink: #0c1422; --soft: #1b2a4a;
+  --ok: #4cc38a; --danger: #ff7b7b;
+  --c-wash: #35c2d0; --c-water: #6aa6ff; --c-study: #a98bff; --c-sleep: #8794ff; --c-meal: #e9a94f; --c-other: #94a3b8; --c-appt: #ff8a5c; --c-bday: #ff7eb6;
+  --glass: rgba(24, 37, 62, 0.55); --glass-hi: rgba(26, 40, 68, 0.8); --glass-line: rgba(255, 255, 255, 0.13); --glass-inset: rgba(255, 255, 255, 0.1);
+  --glass-shadow: 0 8px 28px rgba(0, 0, 0, 0.4); --field: rgba(255, 255, 255, 0.07); --field-line: rgba(255, 255, 255, 0.16);
+  --blob-a: rgba(37, 84, 220, 0.55); --blob-b: rgba(14, 154, 160, 0.4); --blob-c: rgba(124, 58, 237, 0.42);
+  --hero-a: #2f62ee; --hero-b: #0f9fb0;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.45;
+  padding-block: 20px 110px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+h1, h2, h3 { font-family: var(--f-display); margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+.top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.top h1 { font-size: 24px; line-height: 1.2; }
+.top p { margin: 2px 0 0; color: var(--muted); }
+.icon-btn { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; width: 44px; height: 44px; display: grid; place-items: center; flex: none; }
+svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+.next { display: flex; flex-direction: column; gap: 4px; border-color: transparent; background: var(--accent); color: var(--accent-ink); }
+.next .eyebrow { color: inherit; opacity: 0.8; }
+.next b { font-family: var(--f-display); font-size: 20px; line-height: 1.25; }
+.progress { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 8px; }
+.progress i { display: block; height: 100%; background: var(--ok); border-radius: 99px; }
+.stats { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.row {
+  --c: var(--c-other); display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 10px; align-items: center;
+  background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--c); border-radius: 12px; padding: 10px 12px;
+}
+.row.cat-wash { --c: var(--c-wash); } .row.cat-water { --c: var(--c-water); } .row.cat-study { --c: var(--c-study); }
+.row.cat-sleep { --c: var(--c-sleep); } .row.cat-meal { --c: var(--c-meal); } .row.cat-other { --c: var(--c-other); } .row.cat-appt { --c: var(--c-appt); }
+.row .t { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 13px; }
+.row .what { min-width: 0; }
+.row .what b { display: block; overflow-wrap: anywhere; }
+.row .what small, .meta { color: var(--muted); font-size: 12.5px; }
+.row.past { opacity: 0.6; }
+.row.done .what b { text-decoration: line-through; }
+.row button.edit { background: none; border: 0; text-align: left; padding: 0; width: 100%; }
+.chk { width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--line); background: transparent; display: grid; place-items: center; }
+.chk[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: #fff; }
+.chk svg { width: 20px; height: 20px; stroke-width: 3; opacity: 0; }
+.chk[aria-pressed="true"] svg { opacity: 1; }
+.nowline { display: flex; align-items: center; gap: 8px; color: var(--accent); font-weight: 700; font-size: 12px; font-variant-numeric: tabular-nums; }
+.nowline::after { content: ""; flex: 1; height: 2px; background: var(--accent); border-radius: 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 8px 14px; min-height: 40px; font-weight: 600; }
+.chip[aria-pressed="true"], .chip.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn { border-radius: 12px; border: 1px solid var(--line); background: var(--surface); padding: 10px 16px; min-height: 44px; font-weight: 700; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.danger { color: var(--danger); }
+.btn.armed { background: var(--danger); color: #fff; border-color: var(--danger); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.empty { text-align: center; color: var(--muted); padding: 22px 12px; border: 2px dashed var(--line); border-radius: 14px; }
+.empty b { display: block; color: var(--ink); font-family: var(--f-display); margin-bottom: 4px; }
+.note-card { display: flex; flex-direction: column; gap: 6px; text-align: left; width: 100%; }
+.note-card b { font-family: var(--f-display); }
+.note-card p { margin: 0; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.pin { color: var(--c-meal); font-size: 12px; font-weight: 700; }
+.hint { font-size: 13px; color: var(--muted); }
+.tabs {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--surface); border-top: 1px solid var(--line);
+  display: flex; justify-content: center; padding-top: 6px; padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+  padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px));
+}
+.tabs nav { display: flex; width: 100%; max-width: 640px; gap: 4px; }
+.tabs a { flex: 1; min-width: 0; text-decoration: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border-radius: 12px; font-size: 12px; font-weight: 700; }
+.tabs a[aria-current="page"] { color: var(--accent); background: var(--soft); }
+#alerts { position: fixed; left: 0; right: 0; top: 0; z-index: 40; display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 8px); padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
+.alert { pointer-events: auto; max-width: 640px; width: 100%; margin: 0 auto; background: var(--c-appt); color: #fff; border-radius: 16px; padding: 14px 16px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3); display: flex; flex-direction: column; gap: 10px; }
+.alert b { font-family: var(--f-display); font-size: 18px; overflow-wrap: anywhere; }
+.alert .btn { background: rgba(255, 255, 255, 0.18); color: #fff; border-color: rgba(255, 255, 255, 0.5); }
+.alert .btn.primary { background: #fff; color: #7a2a0a; }
+.alert.ring { animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(1.015); } }
+@media (prefers-reduced-motion: reduce) { .alert.ring { animation: none; } }
+.backdrop { position: fixed; inset: 0; z-index: 30; background: rgba(8, 14, 26, 0.55); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { width: 100%; max-width: 640px; max-height: 90%; overflow-y: auto; background: var(--surface); border-radius: 20px 20px 0 0; padding: 18px 16px; display: flex; flex-direction: column; gap: 14px;
+  padding-bottom: max(18px, env(safe-area-inset-bottom, 0px)); }
+.sheet h2 { font-size: 20px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label, .field .lbl { font-weight: 700; font-size: 13px; }
+.field input[type="text"], .field input[type="time"], .field input[type="date"], .field select, .field textarea {
+  width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.field textarea { min-height: 140px; resize: vertical; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.err { color: var(--danger); font-weight: 700; min-height: 1.2em; margin: 0; }
+.tone-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+.row.cat-bday { --c: var(--c-bday); }
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cal-head h2 { font-size: 18px; text-align: center; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal-dow { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; padding: 4px 0; }
+.cal-day { min-height: 54px; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 6px 2px 4px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cal-day.today { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.cal-day[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.dots { display: flex; gap: 3px; justify-content: center; min-height: 7px; }
+.dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--c-appt); }
+.dot.bday { background: var(--c-bday); } .dot.imp { background: var(--c-study); }
+.cal-day[aria-pressed="true"] .dot { background: var(--accent-ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--muted); margin: 10px 0 12px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+.field input[type="number"] { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.chip[disabled], .btn[disabled], .field select[disabled] { opacity: 0.5; cursor: not-allowed; }
+.wk-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: end; }
+.wk { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.wk-bar { width: 100%; max-width: 34px; height: 64px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; display: flex; align-items: flex-end; overflow: hidden; }
+.wk-bar i { display: block; width: 100%; background: var(--accent); }
+.wk-d { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.wk-m { display: flex; gap: 3px; min-height: 7px; }
+.dot.w { background: var(--c-water); } .dot.s { background: var(--c-study); }
+.dot.off { background: transparent; border: 1.5px solid var(--line); }
+
+html[data-size="l"] body { zoom: 1.15; }
+html[data-size="xl"] body { zoom: 1.3; }
+html[lang="si"] .eyebrow, html[lang="ta"] .eyebrow { letter-spacing: 0; text-transform: none; }
+.tabs a { text-align: center; line-height: 1.2; }
+.row.tt { grid-template-columns: 72px minmax(0, 1fr) auto; }
+.row.clash { border-color: var(--danger); }
+.badge-clash { display: block; margin-top: 4px; font-size: 12.5px; font-weight: 700; color: var(--danger); }
+.grab { width: 40px; height: 44px; display: grid; place-items: center; color: var(--muted); touch-action: none; cursor: grab; border-radius: 10px; user-select: none; -webkit-user-select: none; }
+.row.dragging { position: relative; z-index: 5; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25); background: var(--surface); }
+.row.drop-before { box-shadow: 0 -3px 0 var(--accent); }
+.row.drop-after { box-shadow: 0 3px 0 var(--accent); }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 60; width: max-content; max-width: min(92vw, 520px); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-weight: 600; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); }
+
+/* ---- glass look ---- */
+body::before { content: ""; position: fixed; inset: -4%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60vmax 60vmax at 6% -8%, var(--blob-a), transparent 62%),
+    radial-gradient(52vmax 52vmax at 104% 22%, var(--blob-b), transparent 62%),
+    radial-gradient(58vmax 58vmax at 18% 112%, var(--blob-c), transparent 62%);
+  animation: drift 26s ease-in-out infinite alternate; }
+@keyframes drift { to { transform: translate3d(-2.5%, 2%, 0) scale(1.08); } }
+.top h1 { font-size: 27px; }
+.card, .row, .empty, .cal-day, .chip, .btn, .icon-btn, .chk { background: var(--glass); border-color: var(--glass-line); box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-inset); }
+.row { border-left-color: var(--c); }
+.empty { border-color: var(--field-line); box-shadow: none; }
+.btn, .chip, .chk, .cal-day, .icon-btn { transition: transform 0.15s ease, background-color 0.2s ease; }
+.btn:active, .chip:active, .chk:active, .cal-day:active, .icon-btn:active { transform: scale(0.96); }
+.btn.primary { background: linear-gradient(135deg, var(--hero-a), var(--hero-b)); border-color: transparent; color: #fff; box-shadow: 0 8px 20px rgba(31, 94, 255, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+.chip[aria-pressed="true"], .cal-day[aria-pressed="true"] { background: linear-gradient(135deg, var(--hero-a), var(--hero-b)); border-color: transparent; color: #fff; }
+.chk[aria-pressed="true"] { background: linear-gradient(135deg, #1b8a57, #3fcf8e); border-color: transparent; }
+.next { background: linear-gradient(135deg, var(--hero-a), var(--hero-b)); color: #fff; position: relative; overflow: hidden; box-shadow: 0 16px 36px rgba(31, 94, 255, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+.next .eyebrow { color: #fff; }
+.next::after { content: ""; position: absolute; inset: 0 0 52% 0; background: linear-gradient(180deg, rgba(255, 255, 255, 0.24), transparent); pointer-events: none; }
+.progress { background: var(--field-line); }
+.progress i { background: linear-gradient(90deg, #1b8a57, #5fe0a8); box-shadow: 0 0 12px rgba(63, 207, 142, 0.5); }
+#tm-clock { background: linear-gradient(135deg, var(--hero-a), var(--hero-b)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.field input[type="text"], .field input[type="time"], .field input[type="date"], .field input[type="number"], .field select, .field textarea { background: var(--field); border-color: var(--field-line); }
+.tabs { left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); bottom: calc(8px + env(safe-area-inset-bottom, 0px)); max-width: 640px; margin: 0 auto; padding: 5px; border: 1px solid var(--glass-line); border-radius: 26px; background: var(--glass-hi); box-shadow: 0 12px 34px rgba(15, 27, 45, 0.2), inset 0 1px 0 var(--glass-inset); }
+.tabs nav { max-width: none; }
+.tabs a { border-radius: 20px; }
+.toast { background: rgba(15, 27, 45, 0.84); color: #fff; border: 1px solid rgba(255, 255, 255, 0.14); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.alert { background: linear-gradient(135deg, var(--alert-a), var(--alert-b)); border: 1px solid rgba(255, 255, 255, 0.4); }
+.backdrop { background: rgba(8, 14, 26, 0.34); animation: fadeIn 0.2s ease; }
+.sheet { background: var(--glass-hi); border: 1px solid var(--glass-line); border-bottom: 0; box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.25), inset 0 1px 0 var(--glass-inset); animation: slideUp 0.34s cubic-bezier(0.2, 0.9, 0.25, 1); }
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes slideUp { from { transform: translateY(46px); opacity: 0; } }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .card, .row, .empty, .chip, .btn, .icon-btn { -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); }
+  .tabs, .sheet { -webkit-backdrop-filter: blur(26px) saturate(1.6); backdrop-filter: blur(26px) saturate(1.6); }
+  .backdrop { -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+}
+@supports selector(:has(a)) {
+  .tabs nav { position: relative; --i: 0; }
+  .tabs nav:has(a:nth-child(2)[aria-current]) { --i: 1; }
+  .tabs nav:has(a:nth-child(3)[aria-current]) { --i: 2; }
+  .tabs nav:has(a:nth-child(4)[aria-current]) { --i: 3; }
+  .tabs nav:has(a:nth-child(5)[aria-current]) { --i: 4; }
+  .tabs nav::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: calc((100% - 16px) / 5); border-radius: 20px; background: linear-gradient(135deg, var(--hero-a), var(--hero-b)); box-shadow: 0 8px 18px rgba(31, 94, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4); transform: translateX(calc(var(--i) * (100% + 4px))); transition: transform 0.42s cubic-bezier(0.3, 1.25, 0.5, 1); }
+  .tabs a { position: relative; z-index: 1; transition: color 0.25s ease; }
+  .tabs a[aria-current="page"] { background: transparent; color: #fff; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before { animation: none; }
+  .sheet, .backdrop { animation: none; }
+  .tabs nav::before { transition: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .card, .row, .empty, .chip, .btn, .icon-btn, .chk, .cal-day { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .tabs, .sheet { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+</style>
+</head>
+<body>
+
+<div id="alerts" aria-live="assertive"></div>
+<div class="wrap" id="app">
+  <header class="top">
+    <div><h1 id="h-title">Daily Planner</h1><p id="h-sub"></p></div>
+    <button class="icon-btn" data-act="settings" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></button>
+  </header>
+  <main id="view"></main>
+</div>
+<div class="tabs"><nav aria-label="Sections">
+  <a href="#today" data-tab="today"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Today</a>
+  <a href="#timetable" data-tab="timetable"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M9 10v11"/></svg>Timetable</a>
+  <a href="#calendar" data-tab="calendar"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>Calendar</a>
+  <a href="#study" data-tab="study"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>Study</a>
+  <a href="#notes" data-tab="notes"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg>Notes</a>
+</nav></div>
+<div id="sheet-root"></div>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var pad = function (n) { return String(n).padStart(2, "0"); };
+  var ymd = function (d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+  var parseYmd = function (s) { var p = s.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+  var atTime = function (ds, hm) { var p = ds.split("-").map(Number), q = hm.split(":").map(Number); return new Date(p[0], p[1] - 1, p[2], q[0], q[1]); };
+  var addDays = function (d, n) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; };
+  var uid = function () { return Math.random().toString(36).slice(2, 9); };
+  var fmt = function (hm) { var p = hm.split(":").map(Number), h = p[0] % 12 || 12; return h + ":" + pad(p[1]) + (p[0] < 12 ? " AM" : " PM"); };
+  var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  var DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
+  var CATS = { wash: "Wash up", water: "Drink water", study: "Study", sleep: "Sleep", meal: "Meal", other: "Other", appt: "Appointment" };
+  var LEADS = [[0, "At the time"], [5, "5 min before"], [10, "10 min before"], [15, "15 min before"], [30, "30 min before"], [60, "1 hour before"]];
+  var EV_LEADS = [[15, "15 min before"], [30, "30 min before"], [60, "1 hour before"], [120, "2 hours before"], [1440, "1 day before"]];
+  var ALL = [0, 1, 2, 3, 4, 5, 6];
+  function evKind(e) { return e.kind || (e.time ? "appt" : "imp"); }
+  function occursOn(e, ds) { return evKind(e) === "bday" ? e.date.slice(5) === ds.slice(5) : e.date === ds; }
+  function nextDate(e) {
+    if (evKind(e) !== "bday") return e.date;
+    var n = new Date(), tdy = ymd(n), d = n.getFullYear() + e.date.slice(4);
+    if (d < tdy) d = (n.getFullYear() + 1) + e.date.slice(4);
+    return d;
+  }
+
+  /* ---------- state ---------- */
+  function defaults() {
+    var r = function (time, title, cat, days) { return { id: uid(), time: time, title: title, cat: cat, days: days || ALL, lead: 0, tone: "", mode: "main" }; };
+    return {
+      v: 1, starter: true,
+      routine: [
+        r("06:00", "Wake up and wash up", "wash"), r("06:30", "Drink a glass of water", "water"), r("08:00", "Breakfast", "meal"),
+        r("09:00", "Study block 1", "study", [1, 2, 3, 4, 5]), r("10:30", "Drink water", "water"), r("13:00", "Lunch", "meal"),
+        r("16:00", "Study block 2", "study", [1, 2, 3, 4, 5]), r("21:30", "Wash up before bed", "wash"), r("22:00", "Time to sleep", "sleep")
+      ],
+      events: [], notes: [], done: {}, fired: {},
+      modes: [{ id: "main", name: "Normal" }], mode: "main",
+      water: { goal: 8, log: {} },
+      study: { focus: 25, brk: 5, subjects: ["General"], log: {} },
+      wind: { on: true, min: 30, steps: ["Start winding down, dim the lights", "Screens off", "Get ready for bed"] },
+      settings: { tone: "chime", volume: 0.8, lang: "en", size: "m", theme: "auto" }
+    };
+  }
+  var state = defaults();
+  var LS = "daily-planner-v1";
+  function mergeLoaded(loaded) {
+    var base = defaults();
+    var s = Object.assign(base, loaded);
+    s.settings = Object.assign(base.settings, (loaded && loaded.settings) || {});
+    ["routine", "events", "notes"].forEach(function (k) { if (!Array.isArray(s[k])) s[k] = []; });
+    if (!s.done || typeof s.done !== "object") s.done = {};
+    if (!s.fired || typeof s.fired !== "object") s.fired = {};
+    var cutF = Date.now() - 3 * 864e5, cutD = ymd(addDays(new Date(), -120));
+    Object.keys(s.fired).forEach(function (k) { if (s.fired[k] < cutF) delete s.fired[k]; });
+    Object.keys(s.done).forEach(function (k) { if (k < cutD) delete s.done[k]; });
+    var L = loaded || {};
+    s.water = Object.assign({ goal: 8, log: {} }, L.water);
+    if (!s.water.log || typeof s.water.log !== "object") s.water.log = {};
+    s.study = Object.assign(base.study, L.study);
+    if (!Array.isArray(s.study.subjects) || !s.study.subjects.length) s.study.subjects = ["General"];
+    if (!s.study.log || typeof s.study.log !== "object") s.study.log = {};
+    s.wind = Object.assign(base.wind, L.wind);
+    if (!Array.isArray(s.wind.steps)) s.wind.steps = [];
+    if (!Array.isArray(s.modes) || !s.modes.length) s.modes = [{ id: "main", name: "Normal" }];
+    if (!s.modes.some(function (m) { return m.id === s.mode; })) s.mode = s.modes[0].id;
+    s.routine.forEach(function (r) { if (!r.mode) r.mode = s.modes[0].id; });
+    Object.keys(s.water.log).forEach(function (k) { if (k < cutD) delete s.water.log[k]; });
+    Object.keys(s.study.log).forEach(function (k) { if (k < cutD) delete s.study.log[k]; });
+    return s;
+  }
+  try { var raw = localStorage.getItem(LS); if (raw) state = mergeLoaded(JSON.parse(raw)); } catch (e) {}
+
+  /* ---------- saving (account store when available, device otherwise) ---------- */
+  var docRef = null, saveTimer = null, saving = false, dirty = false, saveStatus = "device";
+  function scheduleSave() {
+    dirty = true; clearTimeout(saveTimer); saveTimer = setTimeout(flush, 500);
+    try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {}
+  }
+  async function flush() {
+    if (saving) { saveTimer = setTimeout(flush, 300); return; }
+    if (!dirty) return;
+    dirty = false;
+    if (!docRef) return;
+    saving = true;
+    try { await docRef.set(JSON.parse(JSON.stringify(state))); saveStatus = "account"; }
+    catch (e) { saveStatus = "device"; }
+    saving = false;
+    if (dirty) scheduleSave();
+  }
+  (async function connect() {
+    try {
+      if (!window.claude || !window.claude.use) return;
+      var user = await window.claude.use("user");
+      var id = user ? await user.id() : null;
+      var db = await window.claude.use("db");
+      if (!db || !id) return;
+      docRef = db.doc("data/users/" + id + "/planner");
+      var snap = await Promise.race([docRef.get(), new Promise(function (_, rej) { setTimeout(function () { rej(new Error("slow")); }, 10000); })]);
+      if (snap.exists) { state = mergeLoaded(snap.data()); saveStatus = "account"; applyAppearance(); render(); renderHeader(); applyLangAll(); }
+      else { saveStatus = "account"; scheduleSave(); }
+    } catch (e) { docRef = null; }
+  })();
+
+  /* ---------- tones ---------- */
+  var ac = null, master = null;
+  function ensureAudio() {
+    try {
+      if (!ac) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return false; ac = new C(); master = ac.createGain(); master.connect(ac.destination); }
+      if (ac.state === "suspended") ac.resume();
+      return true;
+    } catch (e) { return false; }
+  }
+  function note(freq, t0, dur, type, gain) {
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(gain || 0.4, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  var TONES = {
+    chime: { label: "Chime", play: function (t) { note(784, t, 0.9); note(1047, t + 0.25, 0.9); note(1319, t + 0.5, 1.3); } },
+    bell: { label: "Bell", play: function (t) { [1, 2.76, 5.4].forEach(function (m, i) { note(523 * m, t, 2 / (i + 1), "sine", 0.35 / (i + 1)); }); } },
+    soft: { label: "Soft rise", play: function (t) { [523, 659, 784, 988].forEach(function (f, i) { note(f, t + i * 0.18, 0.8, "triangle", 0.3); }); } },
+    beep: { label: "Digital beep", play: function (t) { for (var i = 0; i < 3; i++) note(880, t + i * 0.22, 0.12, "square", 0.12); } },
+    alarm: { label: "Alarm clock", play: function (t) { for (var i = 0; i < 8; i++) note(i % 2 ? 1200 : 900, t + i * 0.15, 0.12, "square", 0.14); } }
+  };
+  function playTone(name) {
+    if (!ensureAudio()) return;
+    master.gain.value = state.settings.volume;
+    (TONES[name] || TONES.chime).play(ac.currentTime + 0.02);
+  }
+  document.addEventListener("pointerdown", function () { ensureAudio(); }, { once: true });
+
+  /* ---------- reminder engine ---------- */
+  var alerts = [], snoozes = [];
+  function triggersFor(ds) {
+    var dow = parseYmd(ds).getDay(), out = [];
+    activeRoutine().forEach(function (r) {
+      if (r.days.indexOf(dow) < 0) return;
+      out.push({ key: "r:" + r.id + ":" + ds, at: new Date(atTime(ds, r.time).getTime() - r.lead * 60000), title: r.title, sub: r.lead ? "In " + r.lead + " min, at " + fmt(r.time) : fmt(r.time), tone: r.tone, routineId: r.id, date: ds });
+    });
+    activeRoutine().forEach(function (r) {
+      if (r.days.indexOf(dow) < 0) return;
+      windSteps(r, ds).forEach(function (s) { out.push({ key: "w:" + r.id + ":" + s.i + ":" + ds, at: s.at, title: s.text, sub: "Wind-down, sleep at " + fmt(r.time), tone: "soft", date: ds }); });
+    });
+    var tmrS = ymd(addDays(parseYmd(ds), 1));
+    state.events.forEach(function (e) {
+      var k = evKind(e);
+      if (k === "appt") {
+        if (e.date !== ds) return;
+        out.push({ key: "e:" + e.id + ":" + ds, at: new Date(atTime(ds, e.time || "09:00").getTime() - (e.lead || 60) * 60000), title: e.title, sub: "Appointment at " + fmt(e.time || "09:00"), tone: "", date: ds });
+      } else {
+        var what = k === "bday" ? "Birthday" : "Important day";
+        if (occursOn(e, ds)) out.push({ key: "e:" + e.id + ":day:" + ds, at: atTime(ds, "08:00"), title: e.title, sub: what + ", today", tone: "", date: ds });
+        if (occursOn(e, tmrS)) out.push({ key: "e:" + e.id + ":eve:" + ds, at: atTime(ds, "20:00"), title: e.title, sub: what + ", tomorrow", tone: "", date: ds });
+      }
+    });
+    return out;
+  }
+  function fire(tr) {
+    var a = { id: uid(), title: tr.title, sub: tr.sub, tone: tr.tone, routineId: tr.routineId, date: tr.date, noSnooze: !!tr.noSnooze, plays: 0, timer: null };
+    alerts.push(a);
+    var go = function () {
+      if (alerts.indexOf(a) < 0) return;
+      playTone(a.tone || state.settings.tone);
+      try { if (navigator.vibrate) navigator.vibrate([300, 150, 300]); } catch (e) {}
+      a.plays++;
+      if (a.plays < 6) a.timer = setTimeout(go, 5000);
+    };
+    go(); renderAlerts(); sysNotify(a);
+  }
+  function sysNotify(a) {
+    try {
+      if (!document.hidden || !("Notification" in window) || Notification.permission !== "granted" || !navigator.serviceWorker) return;
+      navigator.serviceWorker.ready.then(function (r) { r.showNotification(a.title, { body: a.sub, tag: a.id, requireInteraction: true, vibrate: [300, 150, 300], icon: "icon-192.png" }); });
+    } catch (e) {}
+  }
+  function closeAlert(id) {
+    var i = alerts.findIndex(function (a) { return a.id === id; });
+    if (i < 0) return null;
+    clearTimeout(alerts[i].timer);
+    var a = alerts.splice(i, 1)[0];
+    renderAlerts();
+    return a;
+  }
+  function renderAlerts() {
+    $("#alerts").innerHTML = alerts.map(function (a) {
+      return '<div class="alert ring" role="alert"><div><div class="eyebrow" style="color:inherit;opacity:.85">Reminder</div><b>' + esc(a.title) + '</b><div>' + esc(a.sub) + '</div></div>' +
+        '<div class="actions">' + (a.routineId ? '<button class="btn primary" data-act="alert-done" data-id="' + a.id + '">Done</button>' : '') +
+        (a.noSnooze ? '' : '<button class="btn' + (a.routineId ? '' : ' primary') + '" data-act="alert-snooze" data-id="' + a.id + '">Snooze 10 min</button>') +
+        '<button class="btn' + (a.noSnooze ? ' primary' : '') + '" data-act="alert-stop" data-id="' + a.id + '">Dismiss</button></div></div>';
+    }).join("");
+  }
+  var lastMinute = "";
+  function tick() {
+    var now = new Date(), changed = false;
+    [ymd(now), ymd(addDays(now, 1))].forEach(function (ds) {
+      triggersFor(ds).forEach(function (tr) {
+        var diff = now - tr.at;
+        if (diff >= 0 && diff < 15 * 60000 && !state.fired[tr.key]) { state.fired[tr.key] = Date.now(); changed = true; fire(tr); }
+      });
+    });
+    snoozes = snoozes.filter(function (s) { if (now >= s.at) { fire(s); return false; } return true; });
+    if (changed) scheduleSave();
+    var m = pad(now.getHours()) + ":" + pad(now.getMinutes());
+    if (m !== lastMinute) { lastMinute = m; if (view === "today" && !$("#sheet-root").firstChild) renderToday(); }
+  }
+
+  /* ---------- views ---------- */
+  var view = "today", ttDay = new Date().getDay();
+  function occToday(ds) {
+    var dow = parseYmd(ds).getDay(), items = [];
+    activeRoutine().forEach(function (r) {
+      if (r.days.indexOf(dow) >= 0) items.push({ type: "r", id: r.id, time: r.time, title: r.title, cat: r.cat, done: !!(state.done[ds] && state.done[ds][r.id]) });
+    });
+    state.events.forEach(function (e) { if (evKind(e) === "appt" && e.date === ds && e.time) items.push({ type: "e", id: e.id, time: e.time, title: e.title, cat: "appt", done: false }); });
+    activeRoutine().forEach(function (r) {
+      if (r.days.indexOf(dow) < 0) return;
+      windSteps(r, ds).forEach(function (s) { if (ymd(s.at) === ds) items.push({ type: "w", id: r.id + "w" + s.i, time: pad(s.at.getHours()) + ":" + pad(s.at.getMinutes()), title: s.text, cat: "sleep", done: false, wind: true }); });
+    });
+    items.sort(function (a, b) { return a.time.localeCompare(b.time); });
+    return items;
+  }
+  function daysUntil(ds) { return Math.round((parseYmd(ds) - parseYmd(ymd(new Date()))) / 864e5); }
+  function rel(n) { return n === 0 ? "Today" : n === 1 ? "Tomorrow" : n < 0 ? Math.abs(n) + " days ago" : "In " + n + " days"; }
+  function longDate(ds) { return parseYmd(ds).toLocaleDateString(LOC(), { weekday: "short", day: "numeric", month: "short" }); }
+  var CHECK = '<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+  function renderHeader() {
+    var now = new Date();
+    var titles = { today: "Today", timetable: "My timetable", calendar: "Calendar", study: "Study timer", notes: "Notes" };
+    $("#h-title").textContent = titles[view] || "Daily Planner";
+    $("#h-sub").textContent = now.toLocaleDateString(LOC(), { weekday: "long", day: "numeric", month: "long" });
+    document.querySelectorAll(".tabs a").forEach(function (a) { if (a.dataset.tab === view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  }
+  function render() {
+    renderHeader();
+    if (view === "today") renderToday(); else if (view === "timetable") renderTimetable(); else if (view === "calendar") renderCalendar(); else if (view === "study") renderStudy(); else renderNotes();
+  }
+
+  function renderToday() {
+    var now = new Date(), ds = ymd(now), hm = pad(now.getHours()) + ":" + pad(now.getMinutes());
+    var items = occToday(ds), tasks = items.filter(function (i) { return i.type === "r"; });
+    var doneN = tasks.filter(function (i) { return i.done; }).length;
+    var nextIdx = items.findIndex(function (i) { return i.time > hm; });
+    var html = "";
+    if (state.starter) html += '<div class="card" style="margin-bottom:12px"><b>Starter timetable</b><p class="hint" style="margin:4px 0 10px">These are example activities so you can see how it works. Change, delete or add your own in the Timetable tab.</p><button class="btn" data-act="starter-ok">Got it</button></div>';
+    if (nextIdx >= 0) {
+      var n = items[nextIdx], mins = Math.round((atTime(ds, n.time) - now) / 60000);
+      var cd = mins >= 60 ? Math.floor(mins / 60) + " h " + (mins % 60) + " min" : mins + " min";
+      html += '<div class="card next" style="margin-bottom:12px"><span class="eyebrow">Next up, in ' + cd + '</span><b>' + esc(n.title) + '</b><span>' + fmt(n.time) + '</span></div>';
+    } else {
+      html += '<div class="card next" style="margin-bottom:12px"><span class="eyebrow">Next up</span><b>Nothing else scheduled today</b></div>';
+    }
+    var tmr = ymd(addDays(now, 1));
+    var imp = state.events.filter(function (e) { return evKind(e) !== "appt" && (occursOn(e, ds) || occursOn(e, tmr)); });
+    imp.forEach(function (e) {
+      var bd = evKind(e) === "bday";
+      html += '<div class="card" style="margin-bottom:12px;border-left:5px solid var(' + (bd ? "--c-bday" : "--c-appt") + ')"><span class="eyebrow">' + (bd ? "Birthday" : "Important day") + (occursOn(e, ds) ? ", today" : ", tomorrow") + '</span><br><b>' + esc(e.title) + '</b></div>';
+    });
+    html += '<div class="card" style="margin-bottom:12px"><div class="stats"><b>' + doneN + ' of ' + tasks.length + ' done</b><span class="hint">Reminders ring while this page is open</span></div><div class="progress"><i style="width:' + (tasks.length ? Math.round(doneN / tasks.length * 100) : 0) + '%"></i></div>' +
+      '<div class="actions" style="margin-top:10px"><button class="btn" data-act="test-sound">Test reminder sound</button><button class="btn" data-act="modes">Mode: ' + esc((state.modes.find(function (m) { return m.id === state.mode; }) || state.modes[0]).name) + '</button></div></div>';
+    var wc = state.water.log[ds] || 0, wg = state.water.goal;
+    html += '<div class="card" style="margin-bottom:12px"><div class="stats"><b>Water: ' + wc + ' of ' + wg + ' glasses</b><span class="hint">' + (wc >= wg ? "Goal reached" : (wg - wc) + " to go") + '</span></div><div class="progress"><i style="width:' + Math.min(100, Math.round(wc / wg * 100)) + '%;background:var(--c-water)"></i></div><div class="actions" style="margin-top:10px"><button class="btn primary" data-act="water-add">Add a glass</button><button class="btn" data-act="water-sub"' + (wc ? "" : " disabled") + '>Undo</button></div></div>';
+    if (!items.length) {
+      html += '<div class="empty"><b>No activities today</b>Open the Timetable tab and add what you want to do each day.</div>';
+    } else {
+      html += '<ul class="list">';
+      var marked = false;
+      items.forEach(function (it, idx) {
+        if (!marked && (idx === nextIdx || (nextIdx < 0 && idx === items.length))) { html += '<li class="nowline">Now ' + fmt(hm) + '</li>'; marked = true; }
+        var past = it.time <= hm;
+        html += '<li class="row cat-' + it.cat + (past ? " past" : "") + (it.done ? " done" : "") + '"><span class="t">' + fmt(it.time) + '</span><div class="what"><b>' + esc(it.title) + '</b><small>' + (it.wind ? "Wind-down" : CATS[it.cat]) + '</small></div>' +
+          (it.type === "r" ? '<button class="chk" data-act="toggle" data-id="' + it.id + '" aria-pressed="' + it.done + '" aria-label="Mark done: ' + esc(it.title) + '">' + CHECK + '</button>' : '<span></span>') + '</li>';
+      });
+      if (!marked) html += '<li class="nowline">Now ' + fmt(hm) + '</li>';
+      html += '</ul>';
+    }
+    var soon = state.events.map(function (e) { return { e: e, d: nextDate(e) }; }).filter(function (x) {
+      var n = daysUntil(x.d); if (n < 0 || n > 7) return false;
+      return evKind(x.e) === "appt" ? x.d !== ds : x.d !== ds && x.d !== tmr;
+    }).sort(function (a, b) { return (a.d + (a.e.time || "")).localeCompare(b.d + (b.e.time || "")); }).slice(0, 3);
+    if (soon.length) {
+      html += '<h3 style="margin:20px 0 8px;font-size:16px">Coming up this week</h3><ul class="list">';
+      soon.forEach(function (x) {
+        var e = x.e, k = evKind(e);
+        html += '<li class="row ' + (k === "bday" ? "cat-bday" : "cat-appt") + '"><span class="t">' + longDate(x.d) + '</span><div class="what"><b>' + esc(e.title) + '</b><small>' + (k === "appt" ? fmt(e.time) : k === "bday" ? "Birthday" : "Important day") + '</small></div><span></span></li>';
+      });
+      html += '</ul>';
+    }
+    html += weekCard();
+    $("#view").innerHTML = html;
+  }
+
+  function renderTimetable() {
+    var cur = state.modes.find(function (m) { return m.id === state.mode; }) || state.modes[0];
+    var html = '<div class="card" style="margin-bottom:12px"><div class="stats"><div><span class="eyebrow">Timetable mode</span><br><b>' + esc(cur.name) + '</b></div><button class="btn" data-act="modes">Switch or add mode</button></div></div>';
+    html += '<div class="chips" role="group" aria-label="Day of the week" style="margin-bottom:14px">' + DAY_ORDER.map(function (d) {
+      return '<button class="chip" data-act="tt-day" data-day="' + d + '" aria-pressed="' + (d === ttDay) + '">' + DAYS[d] + '</button>';
+    }).join("") + '</div>';
+    var list = activeRoutine().filter(function (r) { return r.days.indexOf(ttDay) >= 0; }).sort(function (a, b) { return a.time.localeCompare(b.time); });
+    var clashMap = clashesFor(list);
+    if (!list.length) html += '<div class="empty"><b>Nothing planned for ' + DAYS[ttDay] + '</b>Add wash up, study, water and sleep times below, or copy another day.</div>';
+    else html += '<ul class="list" id="tt-list">' + list.map(function (r) {
+      var lead = r.lead ? "Reminds " + r.lead + " min before" : "Reminds at the time", cl = clashMap[r.id];
+      return '<li class="row tt cat-' + r.cat + (cl ? " clash" : "") + '" data-rid="' + r.id + '"><span class="t">' + fmt(r.time) + '</span><button class="edit" data-act="edit-routine" data-id="' + r.id + '"><div class="what"><b>' + esc(r.title) + '</b><small>' + CATS[r.cat] + (r.len ? " · " + lenText(r.len) : "") + " · " + lead + '</small>' + (cl ? '<span class="badge-clash">Clashes with ' + esc(cl.join(", ")) + '</span>' : "") + '</div></button>' +
+        '<span class="grab" role="button" tabindex="0" data-id="' + r.id + '" aria-label="Drag to move" title="Drag to move"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3.2"/></svg></span></li>';
+    }).join("") + '</ul>';
+    html += '<div class="actions" style="margin-top:16px"><button class="btn primary" data-act="add-routine">Add activity</button><button class="btn" data-act="water-preset">Add water every 2 hours</button>' + (list.length ? '<button class="btn" data-act="copy-day">Copy ' + DAYS[ttDay] + ' to other days</button>' : "") + '</div>';
+    var w = state.wind, steps = (w.steps || []).filter(Boolean);
+    html += '<div class="card" style="margin-top:16px"><div class="stats"><b>Sleep wind-down</b><button class="btn" data-act="wind">Edit</button></div><p class="hint" style="margin:6px 0 0">' +
+      (w.on && steps.length ? "Starts " + w.min + " min before each sleep activity with " + steps.length + " gentle reminders: " + esc(steps.join(" · ")) + "." : "Off. Turn it on to get a short sequence of reminders before bed.") + '</p></div>';
+    $("#view").innerHTML = html;
+  }
+
+  var calMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  var calSel = ymd(new Date());
+  function eventsOn(ds) {
+    return state.events.filter(function (e) { return occursOn(e, ds); }).sort(function (a, b) { return (a.time || "").localeCompare(b.time || ""); });
+  }
+  function leadText(n) { return (n >= 1440 ? "1 day" : n >= 120 ? (n / 60) + " hours" : n === 60 ? "1 hour" : n + " min") + " before"; }
+  function entryRow(e, whenLabel) {
+    var k = evKind(e);
+    var sub = k === "appt" ? "Appointment, reminds " + leadText(e.lead || 60) : (k === "bday" ? "Birthday" : "Important day") + ", reminds the evening before and at 8:00 AM";
+    var lead = whenLabel || (k === "appt" ? fmt(e.time || "09:00") : k === "bday" ? "Birthday" : "All day");
+    return '<li class="row ' + (k === "bday" ? "cat-bday" : "cat-appt") + '"><span class="t">' + lead + '</span><button class="edit" data-act="edit-event" data-id="' + e.id + '"><div class="what"><b>' + esc(e.title) + '</b><small>' + sub + '</small></div></button><span class="hint">Edit</span></li>';
+  }
+  function renderCalendar() {
+    var y = calMonth.getFullYear(), m = calMonth.getMonth(), todayS = ymd(new Date());
+    var offset = (new Date(y, m, 1).getDay() + 6) % 7, dim = new Date(y, m + 1, 0).getDate();
+    var chev = function (p) { return '<svg class="i" viewBox="0 0 24 24"><path d="' + p + '"/></svg>'; };
+    var html = '<div class="cal-head"><button class="icon-btn" data-act="cal-prev" aria-label="Previous month">' + chev("M15 6l-6 6 6 6") + '</button><h2>' + calMonth.toLocaleDateString(LOC(), { month: "long", year: "numeric" }) + '</h2><button class="icon-btn" data-act="cal-next" aria-label="Next month">' + chev("M9 6l6 6-6 6") + '</button></div>';
+    html += '<div class="cal-grid" style="margin-top:12px">' + DAY_ORDER.map(function (k) { return '<span class="cal-dow">' + DAYS[k] + '</span>'; }).join("");
+    for (var i = 0; i < offset; i++) html += "<span></span>";
+    for (var d = 1; d <= dim; d++) {
+      var ds = y + "-" + pad(m + 1) + "-" + pad(d), evs = eventsOn(ds);
+      html += '<button class="cal-day' + (ds === todayS ? " today" : "") + '" data-act="cal-pick" data-date="' + ds + '" aria-pressed="' + (ds === calSel) + '" aria-label="' + longDate(ds) + (evs.length ? ", " + evs.length + (evs.length === 1 ? " entry" : " entries") : "") + '"><span>' + d + '</span><span class="dots">' + evs.slice(0, 3).map(function (e) { return '<i class="dot ' + evKind(e) + '"></i>'; }).join("") + '</span></button>';
+    }
+    html += "</div>";
+    html += '<div class="legend"><span><i class="dot"></i>Appointment</span><span><i class="dot bday"></i>Birthday</span><span><i class="dot imp"></i>Important day</span></div>';
+    var list = eventsOn(calSel);
+    html += '<div class="card"><div class="stats"><b>' + longDate(calSel) + '</b><span class="hint">' + rel(daysUntil(calSel)) + '</span></div>' +
+      (list.length ? '<ul class="list" style="margin-top:10px">' + list.map(function (e) { return entryRow(e); }).join("") + '</ul>' : '<p class="hint" style="margin:8px 0 0">Nothing on this day yet.</p>') +
+      '<div class="actions" style="margin-top:12px"><button class="btn primary" data-act="add-event" data-date="' + calSel + '" data-kind="appt">Add appointment</button><button class="btn" data-act="add-event" data-date="' + calSel + '" data-kind="bday">Add birthday</button><button class="btn" data-act="add-event" data-date="' + calSel + '" data-kind="imp">Important day</button></div></div>';
+    var up = state.events.map(function (e) { return { e: e, d: nextDate(e) }; }).filter(function (x) { return daysUntil(x.d) >= 0; })
+      .sort(function (a, b) { return (a.d + (a.e.time || "")).localeCompare(b.d + (b.e.time || "")); }).slice(0, 10);
+    html += '<h3 style="margin:20px 0 8px;font-size:16px">Upcoming</h3>';
+    html += up.length ? '<ul class="list">' + up.map(function (x) { return entryRow(x.e, longDate(x.d)); }).join("") + '</ul>' : '<div class="empty"><b>Nothing coming up</b>Tap a day above to add a birthday or an appointment. You get a reminder the evening before and on the morning for birthdays, and 1 hour before for appointments.</div>';
+    var past = state.events.filter(function (e) { return evKind(e) !== "bday" && daysUntil(e.date) < 0; }).sort(function (a, b) { return b.date.localeCompare(a.date); }).slice(0, 10);
+    if (past.length) html += '<details style="margin-top:16px"><summary class="hint" style="cursor:pointer;min-height:32px">Past entries (' + past.length + ')</summary><ul class="list" style="margin-top:8px">' + past.map(function (e) { return entryRow(e, longDate(e.date)); }).join("") + '</ul></details>';
+    $("#view").innerHTML = html;
+  }
+
+  function renderNotes() {
+    var list = state.notes.slice().sort(function (a, b) { return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.updated - a.updated; });
+    var html = '<div class="actions" style="margin-bottom:14px"><button class="btn primary" data-act="add-note">New note</button></div>';
+    html += list.length ? '<ul class="list">' + list.map(function (n) {
+      return '<li class="card"><button class="note-card" style="background:none;border:0;padding:0" data-act="edit-note" data-id="' + n.id + '">' + (n.pinned ? '<span class="pin">Pinned</span>' : '') + '<b>' + esc(n.title || "Untitled") + '</b>' + (n.body ? '<p>' + esc(n.body) + '</p>' : '') + '</button></li>';
+    }).join("") + '</ul>' : '<div class="empty"><b>No notes yet</b>Keep passwords hints, to-do ideas and anything else you want to find fast.</div>';
+    $("#view").innerHTML = html;
+  }
+
+  /* ---------- sheets ---------- */
+  var armed = null;
+  function openSheet(html) {
+    $("#sheet-root").innerHTML = '<div class="backdrop" data-act="backdrop"><div class="sheet" role="dialog" aria-modal="true">' + html + '</div></div>';
+    var f = $("#sheet-root input[type=text], #sheet-root textarea"); if (f && !f.value) f.focus();
+  }
+  function closeSheet() { $("#sheet-root").innerHTML = ""; armed = null; if (view === "today") renderToday(); }
+  var opts = function (list, sel) { return list.map(function (o) { return '<option value="' + o[0] + '"' + (String(o[0]) === String(sel) ? " selected" : "") + '>' + o[1] + '</option>'; }).join(""); };
+  var toneOpts = function (sel, withDefault) {
+    var l = Object.keys(TONES).map(function (k) { return [k, TONES[k].label]; });
+    if (withDefault) l.unshift(["", "Use my default tone"]);
+    return opts(l, sel);
+  };
+  var val = function (id) { var e = $("#" + id); return e ? e.value : ""; };
+
+  function openRoutine(id) {
+    var r = state.routine.find(function (x) { return x.id === id; }) || { id: "", time: "09:00", title: "", cat: "study", days: ALL.slice(), lead: 0, tone: "" };
+    openSheet('<h2>' + (id ? "Edit activity" : "New activity") + '</h2>' +
+      '<div class="field"><label for="f-title">What is it?</label><input type="text" id="f-title" maxlength="80" value="' + esc(r.title) + '" placeholder="e.g. Study maths"></div>' +
+      '<div class="two"><div class="field"><label for="f-time">Time</label><input type="time" id="f-time" value="' + r.time + '"></div>' +
+      '<div class="field"><label for="f-cat">Type</label><select id="f-cat">' + opts(Object.keys(CATS).filter(function (k) { return k !== "appt"; }).map(function (k) { return [k, CATS[k]]; }), r.cat) + '</select></div></div>' +
+      '<div class="field"><label for="f-len">Length (optional)</label><select id="f-len">' + opts(LENS, r.len || 0) + '</select></div>' +
+      '<div class="field"><span class="lbl">Repeat on</span><div class="chips" id="f-days">' + DAY_ORDER.map(function (d) { return '<button type="button" class="chip" data-act="day-pick" data-day="' + d + '" aria-pressed="' + (r.days.indexOf(d) >= 0) + '">' + DAYS[d] + '</button>'; }).join("") + '</div>' +
+      '<div class="actions"><button type="button" class="btn" data-act="days-all">Every day</button><button type="button" class="btn" data-act="days-wk">Weekdays</button></div></div>' +
+      '<div class="two"><div class="field"><label for="f-lead">Remind me</label><select id="f-lead">' + opts(LEADS, r.lead) + '</select></div>' +
+      '<div class="field"><label for="f-tone">Tone</label><select id="f-tone">' + toneOpts(r.tone, true) + '</select></div></div>' +
+      '<p class="err" id="f-err"></p><div class="actions"><button class="btn primary" data-act="save-routine" data-id="' + id + '">Save</button><button class="btn" data-act="close">Cancel</button>' + (id ? '<button class="btn danger" data-act="del-routine" data-id="' + id + '">Delete</button>' : '') + '</div>');
+  }
+  function applyKind(k) {
+    $("#sheet-root").dataset.kind = k;
+    document.querySelectorAll('[data-act="kind"]').forEach(function (c) { c.setAttribute("aria-pressed", String(c.dataset.kind === k)); });
+    $("#e-timewrap").hidden = k !== "appt"; $("#e-leadwrap").hidden = k !== "appt";
+    $("#e-title").placeholder = k === "appt" ? "e.g. Dentist" : k === "bday" ? "e.g. Amma's birthday" : "e.g. Exam day";
+    $("#e-date-lbl").textContent = k === "bday" ? "Birthday (repeats every year)" : "Date";
+    $("#e-hint").textContent = k === "appt" ? "Appointments remind you 1 hour before by default." : k === "bday" ? "Birthdays repeat every year. You are reminded at 8:00 PM the evening before and at 8:00 AM on the day." : "Important days remind you at 8:00 PM the evening before and at 8:00 AM that day.";
+  }
+  function openEvent(id, pdate, pkind) {
+    var e = state.events.find(function (x) { return x.id === id; }) || { id: "", title: "", date: pdate || ymd(new Date()), time: "", lead: 60 };
+    var kind = id ? evKind(e) : (pkind || "appt");
+    openSheet('<h2>' + (id ? "Edit entry" : "New entry") + '</h2>' +
+      '<div class="field"><span class="lbl">Type</span><div class="chips">' + [["appt", "Appointment"], ["bday", "Birthday"], ["imp", "Important day"]].map(function (k) { return '<button type="button" class="chip" data-act="kind" data-kind="' + k[0] + '" aria-pressed="' + (kind === k[0]) + '">' + k[1] + '</button>'; }).join("") + '</div></div>' +
+      '<div class="field"><label for="e-title">Title</label><input type="text" id="e-title" maxlength="80" value="' + esc(e.title) + '"></div>' +
+      '<div class="two"><div class="field"><label for="e-date" id="e-date-lbl">Date</label><input type="date" id="e-date" value="' + e.date + '"></div>' +
+      '<div class="field" id="e-timewrap"><label for="e-time">Time</label><input type="time" id="e-time" value="' + (e.time || "") + '"></div></div>' +
+      '<div class="field" id="e-leadwrap"><label for="e-lead">Remind me</label><select id="e-lead">' + opts(EV_LEADS, e.lead || 60) + '</select></div>' +
+      '<p class="hint" id="e-hint"></p>' +
+      '<p class="err" id="f-err"></p><div class="actions"><button class="btn primary" data-act="save-event" data-id="' + id + '">Save</button><button class="btn" data-act="close">Cancel</button>' + (id ? '<button class="btn danger" data-act="del-event" data-id="' + id + '">Delete</button>' : '') + '</div>');
+    applyKind(kind);
+  }
+  function openNote(id) {
+    var n = state.notes.find(function (x) { return x.id === id; }) || { id: "", title: "", body: "", pinned: false };
+    openSheet('<h2>' + (id ? "Edit note" : "New note") + '</h2>' +
+      '<div class="field"><label for="n-title">Title</label><input type="text" id="n-title" maxlength="80" value="' + esc(n.title) + '"></div>' +
+      '<div class="field"><label for="n-body">Note</label><textarea id="n-body">' + esc(n.body) + '</textarea></div>' +
+      '<div class="field"><button type="button" class="chip" id="n-pin" data-act="pin" aria-pressed="' + !!n.pinned + '">Pin to the top</button></div>' +
+      '<p class="err" id="f-err"></p><div class="actions"><button class="btn primary" data-act="save-note" data-id="' + id + '">Save</button><button class="btn" data-act="close">Cancel</button>' + (id ? '<button class="btn danger" data-act="del-note" data-id="' + id + '">Delete</button>' : '') + '</div>');
+  }
+  var wakeLock = null;
+  async function setWake(on) {
+    try {
+      if (on && navigator.wakeLock) { wakeLock = await navigator.wakeLock.request("screen"); }
+      else if (wakeLock) { await wakeLock.release(); wakeLock = null; }
+    } catch (e) { wakeLock = null; }
+  }
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && state.keepAwake && !wakeLock) setWake(true); });
+  function openSettings() {
+    openSheet('<h2>Settings</h2>' +
+      '<div class="field"><label for="s-lang">Language</label><select id="s-lang">' + opts([["en", "English"], ["si", "සිංහල"], ["ta", "தமிழ்"]], state.settings.lang) + '</select></div>' +
+      '<div class="two"><div class="field"><label for="s-size">Text size</label><select id="s-size">' + opts([["m", "Normal"], ["l", "Large"], ["xl", "Extra large"]], state.settings.size) + '</select></div>' +
+      '<div class="field"><label for="s-theme">Theme</label><select id="s-theme">' + opts([["auto", "Automatic"], ["light", "Light"], ["dark", "Dark"]], state.settings.theme) + '</select></div></div>' +
+      '<div class="field"><label for="s-goal">Daily water goal (glasses)</label><input type="number" id="s-goal" inputmode="numeric" min="1" max="20" value="' + state.water.goal + '"></div>' +
+      '<div class="field"><label for="s-tone">Default reminder tone</label><select id="s-tone">' + toneOpts(state.settings.tone, false) + '</select></div>' +
+      '<div class="actions">' + Object.keys(TONES).map(function (k) { return '<button class="btn" data-act="play-tone" data-tone="' + k + '">Play ' + TONES[k].label + '</button>'; }).join("") + '</div>' +
+      '<div class="field"><label for="s-vol">Volume</label><input type="range" id="s-vol" min="0.1" max="1" step="0.1" value="' + state.settings.volume + '"></div>' +
+      '<div class="field"><button type="button" class="chip" id="s-wake" data-act="wake" aria-pressed="' + !!state.keepAwake + '">Keep the screen on while this page is open</button></div>' +
+      '<div class="card"><b>Backup and restore</b><p class="hint" style="margin:6px 0 10px">Your data stays on this device. To move it to another phone or laptop, download a backup here and restore it there.</p>' +
+      '<div class="actions"><button type="button" class="btn" data-act="backup-dl">Download backup</button><button type="button" class="btn" data-act="backup-restore">Restore from backup</button></div>' +
+      '<input type="file" id="s-file" accept=".json,application/json" hidden><p class="hint" id="bk-msg" style="margin:8px 0 0"></p></div>' +
+      '<div class="card"><b>How reminders work</b><p class="hint" style="margin:6px 0 0">This page checks your timetable every few seconds and plays your tone when something is due. It can only ring while the page is open and the phone is awake. Turn on "keep the screen on" and leave the page open, for example while the phone charges overnight. A reminder that must ring with the phone locked needs a real installed app.</p></div>' +
+      '<div class="field"><button type="button" class="chip" id="s-notif" data-act="notif" aria-pressed="' + ("Notification" in window && Notification.permission === "granted") + '">' + (("Notification" in window && Notification.permission === "granted") ? "Notifications are on" : "Turn on notifications") + '</button><p class="hint" style="margin:0">Lets a reminder show as a phone notification when the app is open in the background.</p></div>' +
+      '<div class="card"><b>Add it to your phone</b><p class="hint" style="margin:6px 0 0">Open this page in your phone browser, then use the browser menu (or Share) and choose "Add to Home Screen" to get an icon for it.</p></div>' +
+      '<p class="hint">' + (saveStatus === "account" ? "Your timetable, dates and notes are saved privately to your account." : "Your timetable, dates and notes are saved on this device only.") + '</p>' +
+      '<div class="actions"><button class="btn primary" data-act="save-settings">Done</button></div>');
+  }
+
+  /* ---------- actions ---------- */
+  function readDays() { return Array.prototype.slice.call(document.querySelectorAll("#f-days .chip")).filter(function (c) { return c.getAttribute("aria-pressed") === "true"; }).map(function (c) { return Number(c.dataset.day); }); }
+  function setDays(arr) { document.querySelectorAll("#f-days .chip").forEach(function (c) { c.setAttribute("aria-pressed", String(arr.indexOf(Number(c.dataset.day)) >= 0)); }); }
+  function err(m) { $("#f-err").textContent = m; }
+  function save() { scheduleSave(); }
+
+  document.addEventListener("click", function (ev) {
+    var el = ev.target.closest("[data-act]");
+    if (!el) return;
+    var act = el.dataset.act, id = el.dataset.id;
+    if (act === "backdrop") { if (ev.target === el) closeSheet(); return; }
+    switch (act) {
+      case "settings": openSettings(); break;
+      case "close": closeSheet(); break;
+      case "starter-ok": state.starter = false; save(); renderToday(); break;
+      case "test-sound": playTone(state.settings.tone); break;
+      case "toggle": {
+        var ds = ymd(new Date()); state.done[ds] = state.done[ds] || {};
+        if (state.done[ds][id]) delete state.done[ds][id]; else state.done[ds][id] = true;
+        save(); renderToday(); break;
+      }
+      case "alert-done": { var a = closeAlert(id); if (a && a.routineId) { state.done[a.date] = state.done[a.date] || {}; state.done[a.date][a.routineId] = true; save(); if (view === "today") renderToday(); } break; }
+      case "alert-snooze": { var s = closeAlert(id); if (s) snoozes.push({ at: new Date(Date.now() + 10 * 60000), title: s.title, sub: "Snoozed reminder", tone: s.tone, routineId: s.routineId, date: s.date }); break; }
+      case "alert-stop": closeAlert(id); break;
+      case "tt-day": ttDay = Number(el.dataset.day); renderTimetable(); break;
+      case "add-routine": openRoutine(""); break;
+      case "edit-routine": openRoutine(id); break;
+      case "day-pick": el.setAttribute("aria-pressed", String(el.getAttribute("aria-pressed") !== "true")); break;
+      case "days-all": setDays(ALL); break;
+      case "days-wk": setDays([1, 2, 3, 4, 5]); break;
+      case "save-routine": {
+        var title = val("f-title").trim(), days = readDays();
+        if (!title) return err("Give the activity a name.");
+        if (!val("f-time")) return err("Choose a time.");
+        if (!days.length) return err("Choose at least one day.");
+        var rec = { id: id || uid(), time: val("f-time"), title: title, cat: val("f-cat"), days: days, lead: Number(val("f-lead")), tone: val("f-tone"), len: Number(val("f-len")) || 0, mode: (state.routine.find(function (x) { return x.id === id; }) || {}).mode || state.mode };
+        var others = activeRoutine().filter(function (x) { return x.id !== rec.id && x.days.some(function (d) { return rec.days.indexOf(d) >= 0; }) && overlaps(rec, x); });
+        if (others.length) {
+          var sig = "sc:" + rec.time + ":" + rec.len + ":" + days.join("") + ":" + others.map(function (o) { return o.id; }).join(",");
+          if (armed !== sig) { armed = sig; return err("This clashes with " + others.slice(0, 3).map(function (o) { return o.title + " (" + fmt(o.time) + ")"; }).join(", ") + ". Tap Save again to keep it anyway."); }
+        }
+        var ix = state.routine.findIndex(function (x) { return x.id === id; });
+        if (ix >= 0) state.routine[ix] = rec; else state.routine.push(rec);
+        state.starter = false; save(); closeSheet(); render(); break;
+      }
+      case "del-routine": case "del-event": case "del-note": {
+        if (armed !== act + id) { armed = act + id; el.textContent = "Tap again to delete"; el.classList.add("armed"); break; }
+        var key = act === "del-routine" ? "routine" : act === "del-event" ? "events" : "notes";
+        state[key] = state[key].filter(function (x) { return x.id !== id; });
+        save(); closeSheet(); render(); break;
+      }
+      case "water-preset": {
+        ["08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00"].forEach(function (t) {
+          if (!activeRoutine().some(function (r) { return r.cat === "water" && r.time === t; })) state.routine.push({ id: uid(), time: t, title: "Drink water", cat: "water", days: ALL.slice(), lead: 0, tone: "", mode: state.mode });
+        });
+        state.starter = false; save(); renderTimetable(); break;
+      }
+      case "add-event": openEvent("", el.dataset.date, el.dataset.kind); break;
+      case "edit-event": openEvent(id); break;
+      case "kind": applyKind(el.dataset.kind); break;
+      case "cal-prev": calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1); renderCalendar(); break;
+      case "cal-next": calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1); renderCalendar(); break;
+      case "cal-pick": calSel = el.dataset.date; renderCalendar(); break;
+      case "save-event": {
+        var t = val("e-title").trim(), d = val("e-date"), kd = $("#sheet-root").dataset.kind, tm = kd === "appt" ? val("e-time") : "";
+        if (!t) return err("Give it a title.");
+        if (!d) return err("Choose a date.");
+        if (kd === "appt" && !tm) return err("Choose a time for the appointment.");
+        var ev2 = { id: id || uid(), title: t, date: d, time: tm, lead: Number(val("e-lead")) || 60, kind: kd };
+        var j = state.events.findIndex(function (x) { return x.id === id; });
+        if (j >= 0) state.events[j] = ev2; else state.events.push(ev2);
+        if (view === "calendar") { var shown = parseYmd(nextDate(ev2)); calSel = ymd(shown); calMonth = new Date(shown.getFullYear(), shown.getMonth(), 1); }
+        save(); closeSheet(); render(); break;
+      }
+      case "add-note": openNote(""); break;
+      case "edit-note": openNote(id); break;
+      case "pin": el.setAttribute("aria-pressed", String(el.getAttribute("aria-pressed") !== "true")); break;
+      case "save-note": {
+        var nt = val("n-title").trim(), nb = val("n-body").trim();
+        if (!nt && !nb) return err("Write a title or a note first.");
+        var nrec = { id: id || uid(), title: nt, body: nb, pinned: $("#n-pin").getAttribute("aria-pressed") === "true", updated: Date.now() };
+        var q = state.notes.findIndex(function (x) { return x.id === id; });
+        if (q >= 0) state.notes[q] = nrec; else state.notes.push(nrec);
+        save(); closeSheet(); render(); break;
+      }
+      case "play-tone": playTone(el.dataset.tone); break;
+      case "notif": {
+        if (!("Notification" in window)) { el.textContent = "Notifications are not supported here"; break; }
+        Notification.requestPermission().then(function (p) { el.textContent = p === "granted" ? "Notifications are on" : "Notifications are blocked in your phone settings"; el.setAttribute("aria-pressed", String(p === "granted")); });
+        break;
+      }
+      case "backup-dl": exportBackup(); $("#bk-msg").textContent = "Backup ready. Save the file if your phone asks."; break;
+      case "backup-restore":
+        if (armed !== "restore") { armed = "restore"; $("#bk-msg").textContent = "Tap again to choose a backup file. This replaces what is on this device."; break; }
+        armed = null; $("#s-file").click(); break;
+      case "water-add": { var wd = ymd(new Date()); state.water.log[wd] = (state.water.log[wd] || 0) + 1; save(); renderToday(); break; }
+      case "water-sub": { var wd2 = ymd(new Date()); state.water.log[wd2] = Math.max(0, (state.water.log[wd2] || 0) - 1); save(); renderToday(); break; }
+      case "modes": openModes(); break;
+      case "use-mode": state.mode = id; save(); closeSheet(); render(); break;
+      case "add-mode": {
+        var nm = val("m-name").trim();
+        if (!nm) return err("Give the mode a name.");
+        var nid = uid(), copy = $("#m-copy").getAttribute("aria-pressed") === "true";
+        if (copy) activeRoutine().forEach(function (r) { state.routine.push(Object.assign({}, r, { id: uid(), days: r.days.slice(), mode: nid })); });
+        state.modes.push({ id: nid, name: nm }); state.mode = nid; state.starter = false;
+        save(); closeSheet(); render(); break;
+      }
+      case "del-mode": {
+        if (armed !== "dm" + id) { armed = "dm" + id; el.textContent = "Tap again"; el.classList.add("armed"); break; }
+        state.routine = state.routine.filter(function (r) { return r.mode !== id; });
+        state.modes = state.modes.filter(function (m) { return m.id !== id; });
+        if (state.mode === id) state.mode = state.modes[0].id;
+        save(); openModes(); render(); break;
+      }
+      case "copy-day": openCopyDay(); break;
+      case "do-copy": {
+        var tg = readDays();
+        if (!tg.length) return err("Choose at least one day.");
+        copyDay(ttDay, tg, $("#c-replace").getAttribute("aria-pressed") === "true");
+        state.starter = false; save(); closeSheet(); renderTimetable(); break;
+      }
+      case "wind": openWind(); break;
+      case "save-wind": {
+        var steps = val("w-steps").split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 5);
+        var won = $("#w-on").getAttribute("aria-pressed") === "true";
+        if (won && !steps.length) return err("Add at least one step.");
+        state.wind = { on: won, min: Number(val("w-min")), steps: steps };
+        save(); closeSheet(); renderTimetable(); break;
+      }
+      case "tm-start": timerStart(); renderStudy(); break;
+      case "tm-pause": timerPause(); renderStudy(); break;
+      case "tm-reset": timerStop(); renderStudy(); break;
+      case "tm-subject": timer.subject = state.study.subjects[Number(el.dataset.i)] || timer.subject; renderStudy(); break;
+      case "add-subject": addSubject(); break;
+      case "del-subject": {
+        if (armed !== "ds" + timer.subject) { armed = "ds" + timer.subject; el.textContent = "Tap again to remove"; el.classList.add("armed"); break; }
+        state.study.subjects = state.study.subjects.filter(function (x) { return x !== timer.subject; });
+        timer.subject = state.study.subjects[0]; armed = null; save(); renderStudy(); break;
+      }
+      case "wake": { var on = el.getAttribute("aria-pressed") !== "true"; el.setAttribute("aria-pressed", String(on)); state.keepAwake = on; setWake(on); save(); break; }
+      case "save-settings": { state.settings.tone = val("s-tone"); state.settings.volume = Number(val("s-vol")); var goal = Math.round(Number(val("s-goal"))); if (goal >= 1 && goal <= 20) state.water.goal = goal; save(); closeSheet(); break; }
+    }
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && $("#sheet-root").firstChild) closeSheet(); });
+
+  /* ---------- modes, progress, copy day, wind-down ---------- */
+  function activeRoutine() { return state.routine.filter(function (r) { return r.mode === state.mode; }); }
+  function windSteps(r, ds) {
+    var w = state.wind, steps = (w.steps || []).filter(Boolean);
+    if (!w.on || r.cat !== "sleep" || !steps.length) return [];
+    var sleepAt = atTime(ds, r.time).getTime(), n = steps.length;
+    return steps.map(function (txt, i) { return { i: i, text: txt, at: new Date(sleepAt - w.min * 60000 * (n - i) / n) }; });
+  }
+  /* History is judged against the current timetable, so editing it changes past days too. */
+  function dayInfo(ds) {
+    var dow = parseYmd(ds).getDay(), done = state.done[ds] || {};
+    var tasks = activeRoutine().filter(function (r) { return r.days.indexOf(dow) >= 0; });
+    var study = tasks.filter(function (r) { return r.cat === "study"; });
+    return {
+      total: tasks.length, done: tasks.filter(function (r) { return done[r.id]; }).length,
+      studyTotal: study.length, studyDone: study.filter(function (r) { return done[r.id]; }).length,
+      waterMet: (state.water.log[ds] || 0) >= state.water.goal
+    };
+  }
+  function streakOf(kind) {
+    var n = 0, now = new Date();
+    for (var i = 0; i < 120; i++) {
+      var x = dayInfo(ymd(addDays(now, -i)));
+      if (kind === "study" && !x.studyTotal) continue;
+      var met = kind === "water" ? x.waterMet : x.studyDone === x.studyTotal;
+      if (met) n++; else if (i > 0) break;
+    }
+    return n;
+  }
+  function weekCard() {
+    var now = new Date(), days = [], i;
+    for (i = 6; i >= 0; i--) days.push(ymd(addDays(now, -i)));
+    var infos = days.map(dayInfo);
+    var wDays = infos.filter(function (x) { return x.waterMet; }).length;
+    var sApp = infos.filter(function (x) { return x.studyTotal > 0; });
+    var sDays = sApp.filter(function (x) { return x.studyDone === x.studyTotal; }).length;
+    var tot = infos.reduce(function (a, x) { return a + x.total; }, 0), dn = infos.reduce(function (a, x) { return a + x.done; }, 0);
+    var bars = days.map(function (ds, k) {
+      var x = infos[k], pct = x.total ? Math.round(x.done / x.total * 100) : 0;
+      return '<div class="wk"><div class="wk-bar" title="' + pct + '% done"><i style="height:' + pct + '%"></i></div><span class="wk-d">' + DAYS[parseYmd(ds).getDay()].slice(0, 2) + '</span><span class="wk-m"><i class="dot ' + (x.waterMet ? "w" : "off") + '"></i>' + (x.studyTotal ? '<i class="dot ' + (x.studyDone === x.studyTotal ? "s" : "off") + '"></i>' : "") + '</span></div>';
+    }).join("");
+    return '<h3 style="margin:20px 0 8px;font-size:16px">This week</h3><div class="card"><div class="stats" style="margin-bottom:12px"><b>' + streakOf("water") + ' day water streak</b><b>' + streakOf("study") + ' day study streak</b></div>' +
+      '<div class="wk-grid">' + bars + '</div>' +
+      '<p class="hint" style="margin:12px 0 0">Bars show the share of activities done. Blue dot: water goal met. Purple dot: all study blocks finished.</p>' +
+      '<p style="margin:8px 0 0">Water goal met on ' + wDays + ' of 7 days. Study blocks finished on ' + sDays + ' of ' + sApp.length + ' study days. Activities done: ' + (tot ? Math.round(dn / tot * 100) : 0) + '%.</p></div>';
+  }
+  function copyDay(from, targets, replace) {
+    var src = activeRoutine().filter(function (r) { return r.days.indexOf(from) >= 0; }).map(function (r) { return Object.assign({}, r); });
+    targets.forEach(function (tg) {
+      if (tg === from) return;
+      if (replace) {
+        state.routine.forEach(function (r) { if (r.mode === state.mode) r.days = r.days.filter(function (d) { return d !== tg; }); });
+        state.routine = state.routine.filter(function (r) { return r.days.length; });
+      }
+      src.forEach(function (s) {
+        var dup = state.routine.some(function (r) { return r.mode === state.mode && r.days.indexOf(tg) >= 0 && r.time === s.time && r.title === s.title; });
+        if (!dup) state.routine.push(Object.assign({}, s, { id: uid(), days: [tg] }));
+      });
+    });
+  }
+  function openModes() {
+    armed = null;
+    openSheet('<h2>Timetable modes</h2><p class="hint">Each mode has its own activities. Switch to "Exam week" or "Weekend" and your reminders follow that timetable.</p>' +
+      '<ul class="list">' + state.modes.map(function (m) {
+        var n = state.routine.filter(function (r) { return r.mode === m.id; }).length;
+        return '<li class="row" style="grid-template-columns:minmax(0,1fr) auto auto"><div class="what"><b>' + esc(m.name) + '</b><small>' + (m.id === state.mode ? "In use, " : "") + n + ' activities</small></div>' +
+          (m.id === state.mode ? "<span></span>" : '<button class="btn" data-act="use-mode" data-id="' + m.id + '">Use</button>') +
+          (state.modes.length > 1 ? '<button class="btn danger" data-act="del-mode" data-id="' + m.id + '">Delete</button>' : "<span></span>") + '</li>';
+      }).join("") + '</ul>' +
+      '<div class="field"><label for="m-name">New mode name</label><input type="text" id="m-name" maxlength="40" placeholder="e.g. Exam week"></div>' +
+      '<div class="field"><button type="button" class="chip" id="m-copy" data-act="pin" aria-pressed="true">Start with a copy of the current timetable</button></div>' +
+      '<p class="err" id="f-err"></p><div class="actions"><button class="btn primary" data-act="add-mode">Add and switch</button><button class="btn" data-act="close">Close</button></div>');
+  }
+  function openCopyDay() {
+    openSheet('<h2>Copy ' + DAYS[ttDay] + ' to other days</h2><p class="hint">Copies every ' + DAYS[ttDay] + ' activity in this mode.</p>' +
+      '<div class="field"><span class="lbl">Copy to</span><div class="chips" id="f-days">' + DAY_ORDER.filter(function (d) { return d !== ttDay; }).map(function (d) { return '<button type="button" class="chip" data-act="day-pick" data-day="' + d + '" aria-pressed="false">' + DAYS[d] + '</button>'; }).join("") + '</div>' +
+      '<div class="actions"><button type="button" class="btn" data-act="days-wk">Weekdays</button><button type="button" class="btn" data-act="days-all">All other days</button></div></div>' +
+      '<div class="field"><button type="button" class="chip" id="c-replace" data-act="pin" aria-pressed="false">Replace what is already on those days</button></div>' +
+      '<p class="err" id="f-err"></p><div class="actions"><button class="btn primary" data-act="do-copy">Copy</button><button class="btn" data-act="close">Cancel</button></div>');
+  }
+  function openWind() {
+    var w = state.wind;
+    openSheet('<h2>Sleep wind-down</h2><p class="hint">Gentle reminders before every sleep activity in your timetable. They are spaced evenly, with the last one just before sleep time.</p>' +
+      '<div class="field"><button type="button" class="chip" id="w-on" data-act="pin" aria-pressed="' + !!w.on + '">Wind-down reminders on</button></div>' +
+      '<div class="field"><label for="w-min">Start this long before sleep</label><select id="w-min">' + opts([[15, "15 minutes"], [30, "30 minutes"], [45, "45 minutes"], [60, "1 hour"]], w.min) + '</select></div>' +
+      '<div class="field"><label for="w-steps">Steps, one per line (up to 5)</label><textarea id="w-steps" style="min-height:110px">' + esc((w.steps || []).join("\n")) + '</textarea></div>' +
+      '<p class="err" id="f-err"></p><div class="actions"><button class="btn primary" data-act="save-wind">Save</button><button class="btn" data-act="close">Cancel</button></div>');
+  }
+
+  /* ---------- study timer ---------- */
+  var timer = { phase: "focus", running: false, endAt: 0, remaining: 0, total: 0, subject: "" };
+  function resetTimer(phase) {
+    timer.phase = phase || "focus"; timer.running = false; timer.endAt = 0;
+    timer.total = timer.remaining = (timer.phase === "focus" ? state.study.focus : state.study.brk) * 60000;
+  }
+  resetTimer("focus");
+  function logStudy(ms) {
+    var sec = Math.round(ms / 1000);
+    if (sec < 5) return;
+    var ds = ymd(new Date()), arr = state.study.log[ds] = state.study.log[ds] || [];
+    var f = arr.find(function (x) { return x.s === timer.subject; });
+    if (f) f.sec += sec; else arr.push({ s: timer.subject, sec: sec });
+    scheduleSave();
+  }
+  function clockMs() { return timer.running ? Math.max(0, timer.endAt - Date.now()) : timer.remaining; }
+  function clockText() { var s = Math.ceil(clockMs() / 1000); return pad(Math.floor(s / 60)) + ":" + pad(s % 60); }
+  function updateClock() {
+    var el = $("#tm-clock"); if (!el) return;
+    el.textContent = clockText();
+    var bar = $("#tm-bar"); if (bar) bar.style.width = (timer.total ? Math.round((1 - clockMs() / timer.total) * 100) : 0) + "%";
+  }
+  function timerStart() {
+    if (timer.running) return;
+    ensureAudio(); timer.endAt = Date.now() + timer.remaining; timer.running = true;
+    if (!wakeLock) setWake(true);
+  }
+  function timerPause() { if (!timer.running) return; timer.remaining = clockMs(); timer.running = false; }
+  function timerStop() {
+    var spent = timer.total - clockMs();
+    if (timer.phase === "focus" && spent > 0) logStudy(spent);
+    resetTimer("focus");
+    if (!state.keepAwake) setWake(false);
+  }
+  function timerTick() {
+    if (timer.running && timer.endAt - Date.now() <= 0) {
+      var wasFocus = timer.phase === "focus";
+      if (wasFocus) logStudy(timer.total);
+      fire({ title: wasFocus ? "Focus session done" : "Break over", sub: wasFocus ? timer.subject + " saved. Take a " + state.study.brk + " minute break." : "Ready for your next focus session.", tone: state.settings.tone, date: ymd(new Date()), noSnooze: true });
+      if (wasFocus) { resetTimer("break"); timer.endAt = Date.now() + timer.remaining; timer.running = true; }
+      else { resetTimer("focus"); if (!state.keepAwake) setWake(false); }
+      if (view === "study") renderStudy();
+      return;
+    }
+    if (view === "study") updateClock();
+  }
+  setInterval(timerTick, 1000);
+  function addSubject() {
+    var inp = $("#st-new"), nm = inp ? inp.value.trim() : "";
+    if (!nm) return;
+    if (state.study.subjects.indexOf(nm) < 0) state.study.subjects.push(nm);
+    timer.subject = nm; save(); renderStudy();
+  }
+  function fmtDur(sec) { var m = Math.round(sec / 60); return m < 60 ? m + " min" : Math.floor(m / 60) + " h " + (m % 60) + " min"; }
+  function renderStudy() {
+    armed = null;
+    var S = state.study, locked = timer.running || timer.remaining < timer.total;
+    if (S.subjects.indexOf(timer.subject) < 0) timer.subject = S.subjects[0];
+    if (!locked) resetTimer(timer.phase);
+    var html = '<div class="card" style="text-align:center"><span class="eyebrow">' + (timer.phase === "focus" ? "Focus" : "Break") + (!timer.running && locked ? ", paused" : "") + '</span>' +
+      '<div id="tm-clock" style="font-family:var(--f-display);font-size:56px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;margin:6px 0">' + clockText() + '</div>' +
+      '<div class="progress"><i id="tm-bar" style="width:0%"></i></div>' +
+      '<p class="hint" style="margin:10px 0 0">Subject: <b>' + esc(timer.subject) + '</b></p>' +
+      '<div class="actions" style="justify-content:center;margin-top:12px">' + (timer.running ? '<button class="btn primary" data-act="tm-pause">Pause</button>' : '<button class="btn primary" data-act="tm-start">' + (locked ? "Resume" : "Start") + '</button>') + '<button class="btn" data-act="tm-reset">Stop and save</button></div>' +
+      '<p class="hint" style="margin:10px 0 0">Keep this page open while the timer runs. After a focus session the break starts by itself.</p></div>';
+    html += '<div class="card" style="margin-top:12px"><span class="eyebrow">Subject</span><div class="chips" style="margin-top:8px">' + S.subjects.map(function (s, i) {
+      return '<button class="chip" data-act="tm-subject" data-i="' + i + '" aria-pressed="' + (s === timer.subject) + '"' + (timer.running ? " disabled" : "") + '>' + esc(s) + '</button>';
+    }).join("") + '</div>' +
+      '<div class="field" style="margin-top:12px"><label for="st-new">Add a subject</label><div class="actions"><input type="text" id="st-new" maxlength="30" placeholder="e.g. Chemistry" style="flex:1;min-width:0;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)"><button class="btn" data-act="add-subject">Add</button></div></div>' +
+      (S.subjects.length > 1 && !timer.running ? '<div class="actions" style="margin-top:8px"><button class="btn" data-act="del-subject">Remove ' + esc(timer.subject) + '</button></div>' : "") + '</div>';
+    html += '<div class="card" style="margin-top:12px"><div class="two"><div class="field"><label for="st-focus">Focus length</label><select id="st-focus"' + (locked ? " disabled" : "") + '>' + opts([[15, "15 min"], [25, "25 min"], [30, "30 min"], [45, "45 min"], [50, "50 min"], [60, "60 min"]], S.focus) + '</select></div>' +
+      '<div class="field"><label for="st-brk">Break length</label><select id="st-brk"' + (locked ? " disabled" : "") + '>' + opts([[5, "5 min"], [10, "10 min"], [15, "15 min"]], S.brk) + '</select></div></div></div>';
+    var today = S.log[ymd(new Date())] || [], wk = {}, k;
+    for (k = 0; k < 7; k++) (S.log[ymd(addDays(new Date(), -k))] || []).forEach(function (x) { wk[x.s] = (wk[x.s] || 0) + x.sec; });
+    var wkKeys = Object.keys(wk).sort(function (a, b) { return wk[b] - wk[a]; });
+    var todayTotal = today.reduce(function (a, x) { return a + x.sec; }, 0), wkTotal = wkKeys.reduce(function (a, x) { return a + wk[x]; }, 0);
+    html += '<h3 style="margin:20px 0 8px;font-size:16px">Study time</h3><div class="card"><div class="stats"><b>Today: ' + fmtDur(todayTotal) + '</b><span class="hint">Last 7 days: ' + fmtDur(wkTotal) + '</span></div>';
+    html += wkKeys.length ? '<ul class="list" style="margin-top:10px">' + wkKeys.map(function (s) {
+      var td = today.find(function (x) { return x.s === s; });
+      return '<li class="row cat-study" style="grid-template-columns:minmax(0,1fr) auto"><div class="what"><b>' + esc(s) + '</b><small>Today ' + fmtDur(td ? td.sec : 0) + '</small></div><span class="t">' + fmtDur(wk[s]) + ' this week</span></li>';
+    }).join("") + '</ul>' : '<p class="hint" style="margin:8px 0 0">Finish a focus session and your study time appears here, by subject.</p>';
+    html += '</div>';
+    $("#view").innerHTML = html;
+    updateClock();
+  }
+  document.addEventListener("change", function (e) {
+    var id = e.target.id;
+    if (id !== "st-focus" && id !== "st-brk") return;
+    state.study[id === "st-focus" ? "focus" : "brk"] = Number(e.target.value);
+    save(); resetTimer(timer.phase); renderStudy();
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.id === "st-new") addSubject(); });
+
+  /* ---------- languages (Sinhala, Tamil) ---------- */
+  var ROWS = [
+    // tabs, headers
+    [`Daily Planner`, `දෛනික සැලසුම්කරු`, `தினசரி திட்டமிடுபவர்`],
+    [`Today`, `අද`, `இன்று`], [`Tomorrow`, `හෙට`, `நாளை`],
+    [`Timetable`, `කාලසටහන`, `கால அட்டவணை`], [`Calendar`, `දින දර්ශනය`, `நாட்காட்டி`],
+    [`Study`, `අධ්‍යයනය`, `படிப்பு`], [`Notes`, `සටහන්`, `குறிப்புகள்`],
+    [`My timetable`, `මගේ කාලසටහන`, `என் கால அட்டவணை`], [`Study timer`, `අධ්‍යයන ටයිමරය`, `படிப்பு டைமர்`],
+    [`Settings`, `සැකසුම්`, `அமைப்புகள்`], [`Sections`, `කොටස්`, `பிரிவுகள்`],
+    [`Previous month`, `පෙර මාසය`, `முந்தைய மாதம்`], [`Next month`, `ඊළඟ මාසය`, `அடுத்த மாதம்`],
+    [`Day of the week`, `සතියේ දිනය`, `வாரத்தின் நாள்`],
+    [`Mark done: {0}`, `අවසන් ලෙස සලකුණු කරන්න: {0}`, `முடிந்தது எனக் குறி: {0}`],
+    [`Sun`, `ඉරි`, `ஞா`], [`Mon`, `සඳු`, `தி`], [`Tue`, `අඟ`, `செ`], [`Wed`, `බදා`, `பு`], [`Thu`, `බ්‍රහ`, `வி`], [`Fri`, `සිකු`, `வெ`], [`Sat`, `සෙන`, `ச`],
+    [`Su`, `ඉ`, `ஞா`], [`Mo`, `ස`, `தி`], [`Tu`, `අ`, `செ`], [`We`, `බ`, `பு`], [`Th`, `බ්‍ර`, `வி`], [`Fr`, `සි`, `வெ`], [`Sa`, `සෙ`, `ச`],
+    // today
+    [`Starter timetable`, `ආරම්භක කාලසටහන`, `தொடக்க கால அட்டவணை`],
+    [`These are example activities so you can see how it works. Change, delete or add your own in the Timetable tab.`, `මේවා ක්‍රියා කරන ආකාරය පෙන්වීමට උදාහරණ ක්‍රියාකාරකම් ය. කාලසටහන් ටැබයේ ඒවා වෙනස් කරන්න, මකන්න, නැතහොත් ඔබේම ඒවා එක් කරන්න.`, `இவை எப்படி வேலை செய்கிறது என்பதைக் காட்டும் மாதிரி செயல்பாடுகள். கால அட்டவணை தாவலில் இவற்றை மாற்றலாம், நீக்கலாம் அல்லது உங்களுடையவற்றைச் சேர்க்கலாம்.`],
+    [`Got it`, `තේරුණා`, `சரி`],
+    [`Next up, in {0}`, `ඊළඟට, {0} කින්`, `அடுத்து, {0} இல்`], [`Next up`, `ඊළඟට`, `அடுத்து`],
+    [`Nothing else scheduled today`, `අද තවත් කිසිවක් සැලසුම් කර නැත`, `இன்று வேறு எதுவும் திட்டமிடப்படவில்லை`],
+    [`Reminders ring while this page is open`, `මෙම පිටුව විවෘතව ඇති විට මතක් කිරීම් නාද වේ`, `இந்தப் பக்கம் திறந்திருக்கும் போது நினைவூட்டல்கள் ஒலிக்கும்`],
+    [`Test reminder sound`, `මතක් කිරීමේ හඬ පරීක්ෂා කරන්න`, `நினைவூட்டல் ஒலியைச் சோதிக்க`],
+    [`Mode: {0}`, `ක්‍රමය: {0}`, `முறை: {0}`],
+    [`{0}% done`, `{0}% අවසන්`, `{0}% முடிந்தது`],
+    [`{0} of {1} done`, `{1} න් {0} ක් අවසන්`, `{1} இல் {0} முடிந்தது`],
+    [`Water: {0} of {1} glasses`, `ජලය: ග්ලාස් {1} න් {0}`, `தண்ணீர்: {1} இல் {0} டம்ளர்`],
+    [`Goal reached`, `ඉලක්කය සපුරා ඇත`, `இலக்கை அடைந்துவிட்டீர்கள்`], [`{0} to go`, `තව {0} ක්`, `இன்னும் {0}`],
+    [`Add a glass`, `ග්ලාසයක් එක් කරන්න`, `ஒரு டம்ளர் சேர்`], [`Undo`, `අහෝසි කරන්න`, `செயல்தவிர்`],
+    [`No activities today`, `අද ක්‍රියාකාරකම් නැත`, `இன்று செயல்பாடுகள் இல்லை`],
+    [`Open the Timetable tab and add what you want to do each day.`, `කාලසටහන් ටැබය විවෘත කර සෑම දිනකම කිරීමට අවශ්‍ය දේ එක් කරන්න.`, `கால அட்டவணை தாவலைத் திறந்து ஒவ்வொரு நாளும் செய்ய வேண்டியதைச் சேருங்கள்.`],
+    [`Now {0}`, `දැන් {0}`, `இப்போது {0}`], [`Wind-down`, `නින්දට සූදානම`, `தூக்கத்துக்குத் தயாராதல்`],
+    [`Wash up`, `මුහුණ සේදීම`, `முகம் கழுவுதல்`], [`Drink water`, `වතුර බීම`, `தண்ணீர் குடித்தல்`], [`Sleep`, `නින්ද`, `தூக்கம்`],
+    [`Meal`, `ආහාර`, `உணவு`], [`Other`, `වෙනත්`, `மற்றவை`], [`Appointment`, `හමුවීම`, `சந்திப்பு`],
+    [`Coming up this week`, `මේ සතියේ ඉදිරියට`, `இந்த வாரம் வரவிருப்பவை`],
+    [`Birthday`, `උපන්දිනය`, `பிறந்தநாள்`], [`Important day`, `වැදගත් දිනය`, `முக்கிய நாள்`],
+    [`This week`, `මේ සතිය`, `இந்த வாரம்`],
+    [`{0} day water streak`, `දින {0} ක ජල අඛණ්ඩතාව`, `{0} நாள் தண்ணீர் தொடர்ச்சி`],
+    [`{0} day study streak`, `දින {0} ක අධ්‍යයන අඛණ්ඩතාව`, `{0} நாள் படிப்பு தொடர்ச்சி`],
+    [`Bars show the share of activities done. Blue dot: water goal met. Purple dot: all study blocks finished.`, `තීරු මගින් අවසන් කළ ක්‍රියාකාරකම් ප්‍රමාණය පෙන්වයි. නිල් ලක්ෂ්‍යය: ජල ඉලක්කය සපුරා ඇත. දම් ලක්ෂ්‍යය: සියලු අධ්‍යයන කොටස් අවසන්.`, `பட்டைகள் முடித்த செயல்பாடுகளின் விகிதத்தைக் காட்டும். நீலப் புள்ளி: தண்ணீர் இலக்கு அடைந்தது. ஊதாப் புள்ளி: அனைத்துப் படிப்பு நேரங்களும் முடிந்தன.`],
+    [`Water goal met on {0} of 7 days. Study blocks finished on {1} of {2} study days. Activities done: {3}%.`, `දින 7 න් {0} ක ජල ඉලක්කය සපුරා ඇත. අධ්‍යයන දින {2} න් {1} ක සියලු අධ්‍යයන කොටස් අවසන් කර ඇත. අවසන් කළ ක්‍රියාකාරකම්: {3}%.`, `7 நாட்களில் {0} நாள் தண்ணீர் இலக்கு அடைந்தது. {2} படிப்பு நாட்களில் {1} நாள் அனைத்துப் படிப்பு நேரங்களும் முடிந்தன. முடித்த செயல்பாடுகள்: {3}%.`],
+    // starter content
+    [`Wake up and wash up`, `අවදි වී මුහුණ සේදීම`, `எழுந்து முகம் கழுவுதல்`],
+    [`Drink a glass of water`, `වතුර වීදුරුවක් බොන්න`, `ஒரு டம்ளர் தண்ணீர் குடி`],
+    [`Breakfast`, `උදෑසන ආහාරය`, `காலை உணவு`], [`Lunch`, `දිවා ආහාරය`, `மதிய உணவு`],
+    [`Study block 1`, `අධ්‍යයන කොටස 1`, `படிப்பு நேரம் 1`], [`Study block 2`, `අධ්‍යයන කොටස 2`, `படிப்பு நேரம் 2`],
+    [`Wash up before bed`, `නිදාගැනීමට පෙර මුහුණ සේදීම`, `தூங்கும் முன் முகம் கழுவு`],
+    [`Time to sleep`, `නිදාගැනීමට වේලාවයි`, `தூங்க வேண்டிய நேரம்`],
+    [`Start winding down, dim the lights`, `සන්සුන් වීම අරඹා ආලෝකය අඩු කරන්න`, `அமைதியாகத் தொடங்குங்கள், விளக்கை மங்கச் செய்யுங்கள்`],
+    [`Screens off`, `තිර නිවා දමන්න`, `திரைகளை அணைக்கவும்`], [`Get ready for bed`, `නිදාගැනීමට සූදානම් වන්න`, `தூங்கத் தயாராகுங்கள்`],
+    [`Normal`, `සාමාන්‍ය`, `வழக்கமான`], [`General`, `පොදු`, `பொது`],
+    // timetable
+    [`Timetable mode`, `කාලසටහන් ක්‍රමය`, `கால அட்டவணை முறை`],
+    [`Switch or add mode`, `ක්‍රමය මාරු කරන්න හෝ එක් කරන්න`, `முறையை மாற்று அல்லது சேர்`],
+    [`Nothing planned for {0}`, `{0} සඳහා කිසිවක් සැලසුම් කර නැත`, `{0} க்கு எதுவும் திட்டமிடப்படவில்லை`],
+    [`Add wash up, study, water and sleep times below, or copy another day.`, `පහතින් මුහුණ සේදීම, අධ්‍යයනය, ජලය සහ නින්ද සඳහා වේලාවන් එක් කරන්න, නැතහොත් වෙනත් දිනයක් පිටපත් කරන්න.`, `கீழே முகம் கழுவுதல், படிப்பு, தண்ணீர், தூக்க நேரங்களைச் சேருங்கள் அல்லது வேறு நாளை நகலெடுங்கள்.`],
+    [`Reminds at the time`, `නියමිත වේලාවට මතක් කරයි`, `நேரத்தில் நினைவூட்டும்`],
+    [`Reminds {0} min before`, `මිනිත්තු {0} කට පෙර මතක් කරයි`, `{0} நிமிடம் முன் நினைவூட்டும்`],
+    [`Edit`, `සංස්කරණය`, `திருத்து`], [`Add activity`, `ක්‍රියාකාරකමක් එක් කරන්න`, `செயல்பாட்டைச் சேர்`],
+    [`Add water every 2 hours`, `පැය 2 කට වරක් වතුර එක් කරන්න`, `2 மணி நேரத்துக்கு ஒருமுறை தண்ணீர் சேர்`],
+    [`Copy {0} to other days`, `{0} අනෙක් දිනවලට පිටපත් කරන්න`, `{0} ஐ மற்ற நாட்களுக்கு நகலெடு`],
+    [`Sleep wind-down`, `නින්දට පෙර සන්සුන් වීම`, `தூக்கத்துக்கு முன் அமைதியாதல்`],
+    [`Starts {0} min before each sleep activity with {1} gentle reminders: {2}.`, `සෑම නින්ද ක්‍රියාකාරකමකට මිනිත්තු {0} කට පෙර ආරම්භ වේ, මෘදු මතක් කිරීම් {1} ක් සමග: {2}.`, `ஒவ்வொரு தூக்கச் செயல்பாட்டுக்கும் {0} நிமிடம் முன் தொடங்கும், {1} மென்மையான நினைவூட்டல்களுடன்: {2}.`],
+    [`Off. Turn it on to get a short sequence of reminders before bed.`, `ක්‍රියාවිරහිතයි. නින්දට පෙර කෙටි මතක් කිරීම් මාලාවක් ලබා ගැනීමට එය ක්‍රියාත්මක කරන්න.`, `அணைக்கப்பட்டுள்ளது. தூங்கும் முன் சில நினைவூட்டல்களைப் பெற இதை இயக்குங்கள்.`],
+    [`Clashes with {0}`, `{0} සමග ගැටේ`, `{0} உடன் மோதுகிறது`],
+    [`Drag to move`, `ගෙන යාමට ඇදගන්න`, `நகர்த்த இழுக்கவும்`],
+    [`Moved to {0}. It changes on every day this activity repeats.`, `{0} වෙත ගෙන ගියා. මෙම ක්‍රියාකාරකම පුනරාවර්තනය වන සෑම දිනකම එය වෙනස් වේ.`, `{0} க்கு மாற்றப்பட்டது. இந்தச் செயல்பாடு மீண்டும் வரும் எல்லா நாட்களிலும் இது மாறும்.`],
+    // routine sheet
+    [`Edit activity`, `ක්‍රියාකාරකම සංස්කරණය`, `செயல்பாட்டைத் திருத்து`], [`New activity`, `නව ක්‍රියාකාරකම`, `புதிய செயல்பாடு`],
+    [`What is it?`, `එය කුමක්ද?`, `அது என்ன?`], [`e.g. Study maths`, `උදා: ගණිතය ඉගෙනීම`, `எ.கா. கணிதம் படி`],
+    [`Time`, `වේලාව`, `நேரம்`], [`Type`, `වර්ගය`, `வகை`],
+    [`Length (optional)`, `කාලසීමාව (අමතර)`, `கால அளவு (விருப்பம்)`], [`No set length`, `කාලසීමාවක් නැත`, `கால அளவு இல்லை`],
+    [`Repeat on`, `පුනරාවර්තනය`, `மீண்டும் வருவது`], [`Every day`, `සෑම දිනකම`, `தினமும்`], [`Weekdays`, `සතියේ දින`, `வார நாட்கள்`],
+    [`Remind me`, `මට මතක් කරන්න`, `எனக்கு நினைவூட்டு`], [`At the time`, `නියමිත වේලාවට`, `நேரத்தில்`],
+    [`{0} min before`, `මිනිත්තු {0} කට පෙර`, `{0} நிமிடம் முன்`],
+    [`1 hour before`, `පැයකට පෙර`, `1 மணி நேரம் முன்`], [`{0} hours before`, `පැය {0} කට පෙර`, `{0} மணி நேரம் முன்`],
+    [`1 day before`, `දවසකට පෙර`, `1 நாள் முன்`],
+    [`{0} min`, `මිනිත්තු {0}`, `{0} நிமிடம்`], [`{0} minutes`, `මිනිත්තු {0}`, `{0} நிமிடங்கள்`],
+    [`1 hour`, `පැයක්`, `1 மணி நேரம்`], [`{0} hours`, `පැය {0}`, `{0} மணி நேரம்`],
+    [`1 day`, `දවසක්`, `1 நாள்`], [`{0} h {1} min`, `පැය {0} මිනිත්තු {1}`, `{0} ம. {1} நிமி`], [`{0} h`, `පැය {0}`, `{0} ம`],
+    [`Tone`, `හඬ`, `ஒலி`], [`Use my default tone`, `මගේ පෙරනිමි හඬ භාවිතා කරන්න`, `என் இயல்புநிலை ஒலியைப் பயன்படுத்து`],
+    [`Chime`, `සීනු නාදය`, `மணியோசை`], [`Bell`, `සීනුව`, `மணி`], [`Soft rise`, `මෘදු නාදය`, `மென்மையான ஒலி`],
+    [`Digital beep`, `ඩිජිටල් බීප්`, `டிஜிட்டல் பீப்`], [`Alarm clock`, `එලාම් ඔරලෝසුව`, `அலாரம் கடிகாரம்`],
+    [`Play {0}`, `{0} වාදනය කරන්න`, `{0} ஐ இயக்கு`],
+    [`Save`, `සුරකින්න`, `சேமி`], [`Cancel`, `අවලංගු කරන්න`, `ரத்து செய்`], [`Delete`, `මකන්න`, `நீக்கு`],
+    [`Tap again to delete`, `මැකීමට නැවත ඔබන්න`, `நீக்க மீண்டும் தட்டவும்`], [`Tap again`, `නැවත ඔබන්න`, `மீண்டும் தட்டவும்`],
+    [`Tap again to remove`, `ඉවත් කිරීමට නැවත ඔබන්න`, `நீக்க மீண்டும் தட்டவும்`],
+    [`Give the activity a name.`, `ක්‍රියාකාරකමට නමක් දෙන්න.`, `செயல்பாட்டுக்குப் பெயர் கொடுங்கள்.`],
+    [`Choose a time.`, `වේලාවක් තෝරන්න.`, `நேரத்தைத் தேர்ந்தெடுங்கள்.`],
+    [`Choose at least one day.`, `අවම වශයෙන් එක් දිනයක් තෝරන්න.`, `குறைந்தது ஒரு நாளைத் தேர்ந்தெடுங்கள்.`],
+    [`This clashes with {0}. Tap Save again to keep it anyway.`, `මෙය {0} සමග ගැටේ. කෙසේ හෝ තබා ගැනීමට නැවත සුරකින්න ඔබන්න.`, `இது {0} உடன் மோதுகிறது. எப்படியும் வைத்திருக்க மீண்டும் சேமி தட்டவும்.`],
+    // events and calendar
+    [`Edit entry`, `ඇතුළත් කිරීම සංස්කරණය`, `பதிவைத் திருத்து`], [`New entry`, `නව ඇතුළත් කිරීම`, `புதிய பதிவு`],
+    [`Title`, `මාතෘකාව`, `தலைப்பு`], [`Date`, `දිනය`, `தேதி`],
+    [`Birthday (repeats every year)`, `උපන්දිනය (සෑම වසරකම පුනරාවර්තනය)`, `பிறந்தநாள் (ஆண்டுதோறும் மீண்டும் வரும்)`],
+    [`e.g. Dentist`, `උදා: දන්ත වෛද්‍යවරයා`, `எ.கா. பல் மருத்துவர்`],
+    [`e.g. Amma's birthday`, `උදා: අම්මාගේ උපන්දිනය`, `எ.கா. அம்மாவின் பிறந்தநாள்`],
+    [`e.g. Exam day`, `උදා: විභාග දිනය`, `எ.கா. தேர்வு நாள்`], [`e.g. Chemistry`, `උදා: රසායන විද්‍යාව`, `எ.கா. வேதியியல்`],
+    [`e.g. Exam week`, `උදා: විභාග සතිය`, `எ.கா. தேர்வு வாரம்`],
+    [`Appointments remind you 1 hour before by default.`, `හමුවීම් පෙරනිමියෙන් පැයකට පෙර ඔබට මතක් කරයි.`, `சந்திப்புகள் இயல்பாக 1 மணி நேரம் முன் நினைவூட்டும்.`],
+    [`Birthdays repeat every year. You are reminded at 8:00 PM the evening before and at 8:00 AM on the day.`, `උපන්දින සෑම වසරකම පුනරාවර්තනය වේ. පෙර දින සවස 8:00 ටත් එදින පෙ.ව. 8:00 ටත් ඔබට මතක් කරයි.`, `பிறந்தநாள்கள் ஆண்டுதோறும் மீண்டும் வரும். முந்தைய நாள் இரவு 8:00 மணிக்கும் அன்று காலை 8:00 மணிக்கும் நினைவூட்டப்படும்.`],
+    [`Important days remind you at 8:00 PM the evening before and at 8:00 AM that day.`, `වැදගත් දින පෙර දින සවස 8:00 ටත් එදින පෙ.ව. 8:00 ටත් ඔබට මතක් කරයි.`, `முக்கிய நாள்கள் முந்தைய நாள் இரவு 8:00 மணிக்கும் அன்று காலை 8:00 மணிக்கும் நினைவூட்டும்.`],
+    [`Give it a title.`, `මාතෘකාවක් දෙන්න.`, `தலைப்பு கொடுங்கள்.`], [`Choose a date.`, `දිනයක් තෝරන්න.`, `தேதியைத் தேர்ந்தெடுங்கள்.`],
+    [`Choose a time for the appointment.`, `හමුවීම සඳහා වේලාවක් තෝරන්න.`, `சந்திப்புக்கு நேரத்தைத் தேர்ந்தெடுங்கள்.`],
+    [`Upcoming`, `ඉදිරියට එන`, `வரவிருப்பவை`], [`Nothing coming up`, `ඉදිරියේ කිසිවක් නැත`, `வரவிருப்பவை எதுவும் இல்லை`],
+    [`Tap a day above to add a birthday or an appointment. You get a reminder the evening before and on the morning for birthdays, and 1 hour before for appointments.`, `උපන්දිනයක් හෝ හමුවීමක් එක් කිරීමට ඉහත දිනයක් ඔබන්න. උපන්දින සඳහා පෙර දින සවසත් එදින උදේත්, හමුවීම් සඳහා පැයකට පෙරත් මතක් කරයි.`, `பிறந்தநாள் அல்லது சந்திப்பைச் சேர்க்க மேலே ஒரு நாளைத் தட்டுங்கள். பிறந்தநாளுக்கு முந்தைய மாலையும் அன்று காலையும், சந்திப்புக்கு 1 மணி நேரம் முன்பும் நினைவூட்டும்.`],
+    [`Nothing on this day yet.`, `මෙම දිනයේ තවම කිසිවක් නැත.`, `இந்த நாளில் இன்னும் எதுவும் இல்லை.`],
+    [`Add appointment`, `හමුවීමක් එක් කරන්න`, `சந்திப்பைச் சேர்`], [`Add birthday`, `උපන්දිනයක් එක් කරන්න`, `பிறந்தநாளைச் சேர்`],
+    [`Past entries ({0})`, `පසුගිය ඇතුළත් කිරීම් ({0})`, `கடந்த பதிவுகள் ({0})`], [`All day`, `දවස පුරා`, `நாள் முழுவதும்`],
+    [`Appointment, reminds {0}`, `හමුවීම, {0} මතක් කරයි`, `சந்திப்பு, {0} நினைவூட்டும்`],
+    [`{0}, reminds the evening before and at 8:00 AM`, `{0}, පෙර දින සවසත් එදින උදේ 8:00 ටත් මතක් කරයි`, `{0}, முந்தைய மாலையும் காலை 8:00 மணிக்கும் நினைவூட்டும்`],
+    [`{0}, today`, `{0}, අද`, `{0}, இன்று`], [`{0}, tomorrow`, `{0}, හෙට`, `{0}, நாளை`],
+    [`In {0} days`, `දින {0} කින්`, `{0} நாட்களில்`], [`{0} days ago`, `දින {0} කට පෙර`, `{0} நாட்களுக்கு முன்`],
+    [`{0}, {1} entries`, `{0}, ඇතුළත් කිරීම් {1}`, `{0}, {1} பதிவுகள்`], [`{0}, 1 entry`, `{0}, ඇතුළත් කිරීමක්`, `{0}, 1 பதிவு`],
+    // alerts
+    [`Reminder`, `මතක් කිරීම`, `நினைவூட்டல்`], [`Done`, `අවසන්`, `முடிந்தது`],
+    [`Snooze 10 min`, `මිනිත්තු 10 කින් නැවත`, `10 நிமிடம் கழித்து`], [`Dismiss`, `ඉවත් කරන්න`, `மூடு`],
+    [`Snoozed reminder`, `කල් දැමූ මතක් කිරීම`, `ஒத்திவைக்கப்பட்ட நினைவூட்டல்`],
+    [`In {0} min, at {1}`, `මිනිත්තු {0} කින්, {1} ට`, `{0} நிமிடத்தில், {1} மணிக்கு`],
+    [`Appointment at {0}`, `{0} ට හමුවීම`, `{0} மணிக்கு சந்திப்பு`],
+    [`Wind-down, sleep at {0}`, `සන්සුන් වීම, {0} ට නින්ද`, `அமைதியாதல், {0} மணிக்கு தூக்கம்`],
+    [`Focus session done`, `අවධානය සැසිය අවසන්`, `கவன அமர்வு முடிந்தது`], [`Break over`, `විවේකය අවසන්`, `இடைவேளை முடிந்தது`],
+    [`{0} saved. Take a {1} minute break.`, `{0} සුරකින ලදී. මිනිත්තු {1} ක විවේකයක් ගන්න.`, `{0} சேமிக்கப்பட்டது. {1} நிமிட இடைவேளை எடுங்கள்.`],
+    [`Ready for your next focus session.`, `ඊළඟ අවධානය සැසියට සූදානම්.`, `அடுத்த கவன அமர்வுக்குத் தயார்.`],
+    // study
+    [`Focus`, `අවධානය`, `கவனம்`], [`Break`, `විවේකය`, `இடைவேளை`], [`{0}, paused`, `{0}, විරාමයක්`, `{0}, இடைநிறுத்தப்பட்டது`],
+    [`Start`, `ආරම්භ කරන්න`, `தொடங்கு`], [`Resume`, `නැවත ආරම්භ කරන්න`, `தொடர்`], [`Pause`, `විරාමය`, `இடைநிறுத்து`],
+    [`Stop and save`, `නවත්වා සුරකින්න`, `நிறுத்திச் சேமி`],
+    [`Keep this page open while the timer runs. After a focus session the break starts by itself.`, `ටයිමරය ක්‍රියාත්මක වන විට මෙම පිටුව විවෘතව තබන්න. අවධානය සැසියකට පසු විවේකය ඉබේම ආරම්භ වේ.`, `டைமர் ஓடும் போது இந்தப் பக்கத்தைத் திறந்து வையுங்கள். கவன அமர்வுக்குப் பிறகு இடைவேளை தானாகத் தொடங்கும்.`],
+    [`Subject`, `විෂය`, `பாடம்`], [`Subject:`, `විෂය:`, `பாடம்:`],
+    [`Add a subject`, `විෂයක් එක් කරන්න`, `பாடத்தைச் சேர்`], [`Add`, `එක් කරන්න`, `சேர்`],
+    [`Remove {0}`, `{0} ඉවත් කරන්න`, `{0} ஐ நீக்கு`],
+    [`Focus length`, `අවධානය කාලය`, `கவன நேரம்`], [`Break length`, `විවේක කාලය`, `இடைவேளை நேரம்`],
+    [`Study time`, `අධ්‍යයන කාලය`, `படிப்பு நேரம்`],
+    [`Today: {0}`, `අද: {0}`, `இன்று: {0}`], [`Last 7 days: {0}`, `පසුගිය දින 7: {0}`, `கடந்த 7 நாட்கள்: {0}`],
+    [`Finish a focus session and your study time appears here, by subject.`, `අවධානය සැසියක් අවසන් කළ විට ඔබේ අධ්‍යයන කාලය විෂය අනුව මෙහි පෙනේ.`, `ஒரு கவன அமர்வை முடித்ததும் உங்கள் படிப்பு நேரம் பாடவாரியாக இங்கே தெரியும்.`],
+    [`Today {0}`, `අද {0}`, `இன்று {0}`], [`{0} this week`, `මේ සතියේ {0}`, `இந்த வாரம் {0}`],
+    // notes
+    [`New note`, `නව සටහන`, `புதிய குறிப்பு`], [`No notes yet`, `තවම සටහන් නැත`, `இன்னும் குறிப்புகள் இல்லை`],
+    [`Keep passwords hints, to-do ideas and anything else you want to find fast.`, `මුරපද ඉඟි, කළ යුතු දේ සහ ඉක්මනින් සොයා ගැනීමට අවශ්‍ය අනෙකුත් දේ තබා ගන්න.`, `கடவுச்சொல் குறிப்புகள், செய்ய வேண்டியவை மற்றும் விரைவாகத் தேட வேண்டியவற்றை வைத்திருங்கள்.`],
+    [`Pinned`, `ඇමිණූ`, `பின் செய்தது`], [`Untitled`, `මාතෘකාවක් නැත`, `தலைப்பு இல்லை`],
+    [`Edit note`, `සටහන සංස්කරණය`, `குறிப்பைத் திருத்து`], [`Note`, `සටහන`, `குறிப்பு`],
+    [`Pin to the top`, `ඉහළට ඇමිණීම`, `மேலே பின் செய்`],
+    [`Write a title or a note first.`, `මුලින් මාතෘකාවක් හෝ සටහනක් ලියන්න.`, `முதலில் தலைப்பு அல்லது குறிப்பை எழுதுங்கள்.`],
+    // settings
+    [`Language`, `භාෂාව`, `மொழி`], [`Text size`, `අකුරු ප්‍රමාණය`, `எழுத்து அளவு`],
+    [`Large`, `විශාල`, `பெரியது`], [`Extra large`, `ඉතා විශාල`, `மிகப் பெரியது`],
+    [`Theme`, `තේමාව`, `தோற்றம்`], [`Automatic`, `ස්වයංක්‍රීය`, `தானியங்கி`], [`Light`, `ආලෝක`, `வெளிச்சம்`], [`Dark`, `අඳුරු`, `இருள்`],
+    [`Daily water goal (glasses)`, `දෛනික ජල ඉලක්කය (ග්ලාස්)`, `தினசரி தண்ணீர் இலக்கு (டம்ளர்)`],
+    [`Default reminder tone`, `පෙරනිමි මතක් කිරීමේ හඬ`, `இயல்புநிலை நினைவூட்டல் ஒலி`],
+    [`Volume`, `ශබ්ද ප්‍රමාණය`, `ஒலி அளவு`],
+    [`Keep the screen on while this page is open`, `මෙම පිටුව විවෘතව ඇති විට තිරය ක්‍රියාත්මකව තබන්න`, `இந்தப் பக்கம் திறந்திருக்கும் போது திரையை எரிய வை`],
+    [`Backup and restore`, `උපස්ථ කර නැවත ලබා ගැනීම`, `காப்புப் பிரதி மற்றும் மீட்டமை`],
+    [`Your data stays on this device. To move it to another phone or laptop, download a backup here and restore it there.`, `ඔබේ දත්ත මෙම උපාංගයේම තබයි. වෙනත් දුරකථනයකට හෝ ලැප්ටොපයකට ගෙන යාමට මෙහි උපස්ථයක් බාගත කර එහිදී නැවත ලබා ගන්න.`, `உங்கள் தரவு இந்தச் சாதனத்திலேயே இருக்கும். மற்றொரு தொலைபேசி அல்லது லேப்டாப்புக்கு மாற்ற, இங்கே காப்புப் பிரதியைப் பதிவிறக்கி அங்கே மீட்டமையுங்கள்.`],
+    [`Download backup`, `උපස්ථය බාගන්න`, `காப்புப் பிரதியைப் பதிவிறக்கு`], [`Restore from backup`, `උපස්ථයකින් නැවත ලබා ගන්න`, `காப்புப் பிரதியிலிருந்து மீட்டமை`],
+    [`Tap again to choose a backup file. This replaces what is on this device.`, `උපස්ථ ගොනුවක් තේරීමට නැවත ඔබන්න. මෙය මෙම උපාංගයේ ඇති දේ ප්‍රතිස්ථාපනය කරයි.`, `காப்புக் கோப்பைத் தேர்ந்தெடுக்க மீண்டும் தட்டவும். இது இந்தச் சாதனத்தில் உள்ளதை மாற்றிவிடும்.`],
+    [`Backup restored.`, `උපස්ථය නැවත ලබා ගත්තා.`, `காப்புப் பிரதி மீட்டமைக்கப்பட்டது.`],
+    [`That file is not a Daily Planner backup.`, `එය දෛනික සැලසුම්කරු උපස්ථයක් නොවේ.`, `அது தினசரி திட்டமிடுபவர் காப்புப் பிரதி அல்ல.`],
+    [`Backup ready. Save the file if your phone asks.`, `උපස්ථය සූදානම්. ඔබේ දුරකථනය ඉල්ලුවොත් ගොනුව සුරකින්න.`, `காப்புப் பிரதி தயார். உங்கள் தொலைபேசி கேட்டால் கோப்பைச் சேமியுங்கள்.`],
+    [`How reminders work`, `මතක් කිරීම් ක්‍රියා කරන ආකාරය`, `நினைவூட்டல்கள் எப்படி வேலை செய்கின்றன`],
+    [`This page checks your timetable every few seconds and plays your tone when something is due. It can only ring while the page is open and the phone is awake. Turn on "keep the screen on" and leave the page open, for example while the phone charges overnight. A reminder that must ring with the phone locked needs a real installed app.`, `මෙම පිටුව තත්පර කිහිපයකට වරක් ඔබේ කාලසටහන පරීක්ෂා කර, යමක් නියමිත වේලාවට පැමිණි විට ඔබේ හඬ වාදනය කරයි. එය නාද විය හැක්කේ පිටුව විවෘතව ඇති විට සහ දුරකථනය අවදිව ඇති විට පමණි. “තිරය ක්‍රියාත්මකව තබන්න” ක්‍රියාත්මක කර පිටුව විවෘතව තබන්න, උදාහරණයක් ලෙස දුරකථනය රාත්‍රියේ ආරෝපණය වන විට. දුරකථනය අගුළු දමා ඇති විටත් නාද විය යුතු මතක් කිරීමකට සැබැවින්ම ස්ථාපනය කළ යෙදුමක් අවශ්‍ය වේ.`, `இந்தப் பக்கம் சில விநாடிகளுக்கு ஒருமுறை உங்கள் கால அட்டவணையைப் பார்த்து, ஏதாவது நேரம் வந்ததும் உங்கள் ஒலியை இயக்கும். பக்கம் திறந்திருக்கும் போதும் தொலைபேசி விழித்திருக்கும் போதும் மட்டுமே இது ஒலிக்கும். “திரையை எரிய வை” என்பதை இயக்கி, எடுத்துக்காட்டாக இரவில் தொலைபேசி சார்ஜ் ஆகும் போது, பக்கத்தைத் திறந்து வையுங்கள். தொலைபேசி பூட்டப்பட்டிருக்கும் போதும் ஒலிக்க வேண்டிய நினைவூட்டலுக்கு உண்மையாக நிறுவப்பட்ட செயலி தேவை.`],
+    [`Add it to your phone`, `ඔබේ දුරකථනයට එක් කරන්න`, `உங்கள் தொலைபேசியில் சேர்`],
+    [`Open this page in your phone browser, then use the browser menu (or Share) and choose "Add to Home Screen" to get an icon for it.`, `මෙම පිටුව ඔබේ දුරකථන බ්‍රවුසරයේ විවෘත කර, බ්‍රවුසර මෙනුව (හෝ බෙදාගන්න) භාවිතා කර “Add to Home Screen” තෝරා එහි අයිකනයක් ලබා ගන්න.`, `இந்தப் பக்கத்தை உங்கள் தொலைபேசி உலாவியில் திறந்து, உலாவி மெனு (அல்லது பகிர்) மூலம் “Add to Home Screen” என்பதைத் தேர்ந்தெடுத்து ஐகானைப் பெறுங்கள்.`],
+    [`Your timetable, dates and notes are saved privately to your account.`, `ඔබේ කාලසටහන, දින සහ සටහන් ඔබේ ගිණුමට පෞද්ගලිකව සුරකී.`, `உங்கள் கால அட்டவணை, தேதிகள், குறிப்புகள் உங்கள் கணக்கில் தனிப்பட்ட முறையில் சேமிக்கப்படுகின்றன.`],
+    [`Your timetable, dates and notes are saved on this device only.`, `ඔබේ කාලසටහන, දින සහ සටහන් සුරකින්නේ මෙම උපාංගයේ පමණි.`, `உங்கள் கால அட்டவணை, தேதிகள், குறிப்புகள் இந்தச் சாதனத்தில் மட்டுமே சேமிக்கப்படுகின்றன.`],
+    [`Turn on notifications`, `දැනුම්දීම් ක්‍රියාත්මක කරන්න`, `அறிவிப்புகளை இயக்கு`],
+    [`Notifications are on`, `දැනුම්දීම් ක්‍රියාත්මකයි`, `அறிவிப்புகள் இயக்கத்தில் உள்ளன`],
+    [`Notifications are blocked in your phone settings`, `දැනුම්දීම් ඔබේ දුරකථන සැකසුම්වල අවහිර කර ඇත`, `அறிவிப்புகள் உங்கள் தொலைபேசி அமைப்புகளில் தடுக்கப்பட்டுள்ளன`],
+    [`Notifications are not supported here`, `මෙහි දැනුම්දීම් සහාය නොදක්වයි`, `இங்கே அறிவிப்புகள் ஆதரிக்கப்படவில்லை`],
+    [`Lets a reminder show as a phone notification when the app is open in the background.`, `යෙදුම පසුබිමේ විවෘතව ඇති විට මතක් කිරීමක් දුරකථන දැනුම්දීමක් ලෙස පෙන්වයි.`, `செயலி பின்னணியில் திறந்திருக்கும் போது நினைவூட்டலை தொலைபேசி அறிவிப்பாகக் காட்டும்.`],
+    // wind-down sheet
+    [`Gentle reminders before every sleep activity in your timetable. They are spaced evenly, with the last one just before sleep time.`, `ඔබේ කාලසටහනේ සෑම නින්ද ක්‍රියාකාරකමකටම පෙර මෘදු මතක් කිරීම්. ඒවා සමානව පරතරය තබා ඇති අතර අවසාන එක නින්ද වේලාවට මොහොතකට පෙරය.`, `உங்கள் கால அட்டவணையில் உள்ள ஒவ்வொரு தூக்கச் செயல்பாட்டுக்கும் முன் மென்மையான நினைவூட்டல்கள். அவை சமமான இடைவெளியில் வரும், கடைசியானது தூக்க நேரத்துக்குச் சற்று முன்.`],
+    [`Wind-down reminders on`, `සන්සුන් වීමේ මතක් කිරීම් ක්‍රියාත්මකයි`, `அமைதியாதல் நினைவூட்டல்கள் இயக்கத்தில்`],
+    [`Start this long before sleep`, `නින්දට කොපමණ කලකට පෙර ආරම්භ කරන්නද`, `தூக்கத்துக்கு எவ்வளவு முன் தொடங்க வேண்டும்`],
+    [`Steps, one per line (up to 5)`, `පියවර, පේළියකට එකක් (5 දක්වා)`, `படிகள், ஒரு வரிக்கு ஒன்று (5 வரை)`],
+    [`Add at least one step.`, `අවම වශයෙන් එක් පියවරක් එක් කරන්න.`, `குறைந்தது ஒரு படியைச் சேருங்கள்.`],
+    // modes and copy day
+    [`Timetable modes`, `කාලසටහන් ක්‍රම`, `கால அட்டவணை முறைகள்`],
+    [`Each mode has its own activities. Switch to "Exam week" or "Weekend" and your reminders follow that timetable.`, `සෑම ක්‍රමයකටම තමන්ගේම ක්‍රියාකාරකම් ඇත. “විභාග සතිය” හෝ “සති අන්තය” වෙත මාරු වූ විට ඔබේ මතක් කිරීම් එම කාලසටහන අනුගමනය කරයි.`, `ஒவ்வொரு முறைக்கும் தனி செயல்பாடுகள் உண்டு. “தேர்வு வாரம்” அல்லது “வார இறுதி” என மாறினால் உங்கள் நினைவூட்டல்கள் அந்த அட்டவணையைப் பின்பற்றும்.`],
+    [`Use`, `භාවිතා කරන්න`, `பயன்படுத்து`],
+    [`In use, {0} activities`, `භාවිතයේ ඇත, ක්‍රියාකාරකම් {0}`, `பயன்பாட்டில் உள்ளது, {0} செயல்பாடுகள்`], [`{0} activities`, `ක්‍රියාකාරකම් {0}`, `{0} செயல்பாடுகள்`],
+    [`New mode name`, `නව ක්‍රමයේ නම`, `புதிய முறையின் பெயர்`],
+    [`Start with a copy of the current timetable`, `වත්මන් කාලසටහනේ පිටපතකින් ආරම්භ කරන්න`, `தற்போதைய அட்டவணையின் நகலுடன் தொடங்கு`],
+    [`Add and switch`, `එක් කර මාරු වන්න`, `சேர்த்து மாறு`], [`Close`, `වසන්න`, `மூடு`],
+    [`Give the mode a name.`, `ක්‍රමයට නමක් දෙන්න.`, `முறைக்குப் பெயர் கொடுங்கள்.`],
+    [`Copies every {0} activity in this mode.`, `මෙම ක්‍රමයේ සෑම {0} ක්‍රියාකාරකමක්ම පිටපත් කරයි.`, `இந்த முறையில் உள்ள ஒவ்வொரு {0} செயல்பாட்டையும் நகலெடுக்கும்.`],
+    [`Copy to`, `පිටපත් කළ යුතු දිනයන්`, `நகலெடுக்க வேண்டிய நாட்கள்`], [`All other days`, `අනෙක් සියලු දින`, `மற்ற எல்லா நாட்களும்`],
+    [`Replace what is already on those days`, `එම දිනවල දැනටමත් ඇති දේ ප්‍රතිස්ථාපනය කරන්න`, `அந்த நாட்களில் ஏற்கனவே உள்ளதை மாற்று`], [`Copy`, `පිටපත් කරන්න`, `நகலெடு`]
+  ];
+  var TX = { si: {}, ta: {} }, TXT = { si: [], ta: [] };
+  ROWS.forEach(function (r) {
+    ["si", "ta"].forEach(function (l, i) {
+      var v = r[i + 1];
+      if (!v) return;
+      if (r[0].indexOf("{") < 0) { TX[l][r[0]] = v; return; }
+      var parts = r[0].split(/\{\d\}/), src = parts.map(function (p) { return p.replace(/[.*+?^$()|[\]\\{}]/g, "\\$&"); }).join("(.+?)");
+      TXT[l].push({ re: new RegExp("^" + src + "$"), v: v, n: r[0].length });
+    });
+  });
+  ["si", "ta"].forEach(function (l) { TXT[l].sort(function (a, b) { return b.n - a.n; }); });
+  var DMAP = {
+    si: { AM: "පෙ.ව.", PM: "ප.ව.", Sunday: "ඉරිදා", Monday: "සඳුදා", Tuesday: "අඟහරුවාදා", Wednesday: "බදාදා", Thursday: "බ්‍රහස්පතින්දා", Friday: "සිකුරාදා", Saturday: "සෙනසුරාදා",
+      Sun: "ඉරි", Mon: "සඳු", Tue: "අඟ", Wed: "බදා", Thu: "බ්‍රහ", Fri: "සිකු", Sat: "සෙන",
+      January: "ජනවාරි", February: "පෙබරවාරි", March: "මාර්තු", April: "අප්‍රේල්", May: "මැයි", June: "ජූනි", July: "ජූලි", August: "අගෝස්තු", September: "සැප්තැම්බර්", October: "ඔක්තෝබර්", November: "නොවැම්බර්", December: "දෙසැම්බර්",
+      Jan: "ජන", Feb: "පෙබ", Mar: "මාර්", Apr: "අප්‍රේ", Jun: "ජූනි", Jul: "ජූලි", Aug: "අගෝ", Sep: "සැප්", Oct: "ඔක්", Nov: "නොවැ", Dec: "දෙසැ" },
+    ta: { AM: "மு.ப.", PM: "பி.ப.", Sunday: "ஞாயிறு", Monday: "திங்கள்", Tuesday: "செவ்வாய்", Wednesday: "புதன்", Thursday: "வியாழன்", Friday: "வெள்ளி", Saturday: "சனி",
+      Sun: "ஞா", Mon: "தி", Tue: "செ", Wed: "பு", Thu: "வி", Fri: "வெ", Sat: "ச",
+      January: "ஜனவரி", February: "பிப்ரவரி", March: "மார்ச்", April: "ஏப்ரல்", May: "மே", June: "ஜூன்", July: "ஜூலை", August: "ஆகஸ்ட்", September: "செப்டம்பர்", October: "அக்டோபர்", November: "நவம்பர்", December: "டிசம்பர்",
+      Jan: "ஜன", Feb: "பிப்", Mar: "மார்", Apr: "ஏப்", Jun: "ஜூன்", Jul: "ஜூலை", Aug: "ஆக", Sep: "செப்", Oct: "அக்", Nov: "நவ", Dec: "டிச" }
+  };
+  var DREX = /\b(AM|PM|Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sun|Mon|Tue|Wed|Thu|Fri|Sat|January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g;
+  function dateTr(c, l) {
+    DREX.lastIndex = 0;
+    if (!DREX.test(c)) return null;
+    DREX.lastIndex = 0;
+    if (c.replace(DREX, "").replace(/[\d,\s:.]/g, "") !== "") return null;
+    DREX.lastIndex = 0;
+    return c.replace(DREX, function (m) { return DMAP[l][m] || m; });
+  }
+  function trCore(c, l, d) {
+    var hit = TX[l][c];
+    if (hit) return hit;
+    if (d < 3) {
+      var T = TXT[l];
+      for (var i = 0; i < T.length; i++) {
+        var mm = T[i].re.exec(c);
+        if (mm) return T[i].v.replace(/\{(\d)\}/g, function (_, k) { return tr(mm[Number(k) + 1] || "", l, d + 1); });
+      }
+      if (c.indexOf(" · ") > 0) return c.split(" · ").map(function (p) { return tr(p, l, d + 1); }).join(" · ");
+    }
+    var dt = dateTr(c, l);
+    return dt === null ? c : dt;
+  }
+  function tr(s, l, d) {
+    if (!s) return s;
+    var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s);
+    if (!m[2]) return s;
+    return m[1] + trCore(m[2], l, d || 0) + m[3];
+  }
+  var ORIG = new WeakMap(), AORIG = new WeakMap(), NOTX = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, TITLE: 1 };
+  function curLang() { var l = state.settings.lang; return l === "si" || l === "ta" ? l : "en"; }
+  function xText(node, lang) {
+    if (!node.parentNode || NOTX[node.parentNode.nodeName]) return;
+    var rec = ORIG.get(node), cur = node.nodeValue, en = rec && cur === rec.out ? rec.en : cur;
+    var out = lang === "en" ? en : tr(en, lang);
+    if (out !== cur) node.nodeValue = out;
+    if (lang !== "en" || rec) ORIG.set(node, { en: en, out: out });
+  }
+  function xAttr(el, name, lang) {
+    var m = AORIG.get(el) || {}, rec = m[name], cur = el.getAttribute(name);
+    if (cur == null) return;
+    var en = rec && cur === rec.out ? rec.en : cur, out = lang === "en" ? en : tr(en, lang);
+    if (out !== cur) el.setAttribute(name, out);
+    if (lang !== "en" || rec) { m[name] = { en: en, out: out }; AORIG.set(el, m); }
+  }
+  var XATTRS = ["placeholder", "aria-label", "title"];
+  function walk(root, lang) {
+    if (root.nodeType === 3) { xText(root, lang); return; }
+    if (root.nodeType !== 1 || NOTX[root.nodeName]) return;
+    var tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
+    while ((n = tw.nextNode())) xText(n, lang);
+    var els = [root].concat(Array.prototype.slice.call(root.querySelectorAll("[placeholder],[aria-label],[title]")));
+    els.forEach(function (el) { XATTRS.forEach(function (a) { if (el.hasAttribute && el.hasAttribute(a)) xAttr(el, a, lang); }); });
+  }
+  function applyLangAll() { walk(document.body, curLang()); }
+  new MutationObserver(function (muts) {
+    var lang = curLang();
+    if (lang === "en") return;
+    muts.forEach(function (m) {
+      if (m.type === "childList") Array.prototype.forEach.call(m.addedNodes, function (n) { walk(n, lang); });
+      else if (m.type === "characterData") xText(m.target, lang);
+      else if (m.type === "attributes") xAttr(m.target, m.attributeName, lang);
+    });
+  }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: XATTRS });
+  function LOC() { return undefined; }
+
+  /* ---------- look and feel, backup, toast ---------- */
+  var themeTouched = false;
+  function applyAppearance() {
+    var s = state.settings, root = document.documentElement;
+    if (s.theme === "light" || s.theme === "dark") { root.setAttribute("data-theme", s.theme); themeTouched = true; }
+    else if (themeTouched) { root.removeAttribute("data-theme"); themeTouched = false; }
+    root.setAttribute("data-size", s.size === "l" || s.size === "xl" ? s.size : "m");
+    root.setAttribute("lang", curLang());
+  }
+  var toastT = null;
+  function toast(msg) {
+    var t = $("#toast"); if (!t) return;
+    t.textContent = msg; t.hidden = false; clearTimeout(toastT);
+    toastT = setTimeout(function () { t.hidden = true; }, 3800);
+  }
+  async function exportBackup() {
+    var data = JSON.stringify(state, null, 1), name = "daily-planner-backup-" + ymd(new Date()) + ".json";
+    try {
+      var dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null;
+      if (dl) { await dl.save({ filename: name, data: data }); return; }
+    } catch (e) {}
+    try {
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([data], { type: "application/json" })); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    } catch (e) {}
+  }
+  function importBackup(inp) {
+    var f = inp.files && inp.files[0]; if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      var msg = $("#bk-msg");
+      try {
+        var o = JSON.parse(String(rd.result));
+        if (!o || typeof o !== "object" || !Array.isArray(o.routine)) throw new Error("bad");
+        state = mergeLoaded(o); scheduleSave(); applyAppearance(); render(); applyLangAll();
+        if (msg) msg.textContent = "Backup restored.";
+      } catch (e) { if (msg) msg.textContent = "That file is not a Daily Planner backup."; }
+      inp.value = "";
+    };
+    rd.readAsText(f);
+  }
+  document.addEventListener("change", function (e) {
+    var id = e.target.id;
+    if (id === "s-file") { importBackup(e.target); return; }
+    var map = { "s-lang": "lang", "s-size": "size", "s-theme": "theme" };
+    if (!map[id]) return;
+    state.settings[map[id]] = e.target.value; scheduleSave(); applyAppearance();
+    if (id === "s-lang") { render(); applyLangAll(); }
+  });
+
+  /* ---------- clashes and drag to reschedule ---------- */
+  var LENS = [[0, "No set length"], [15, "15 min"], [30, "30 min"], [45, "45 min"], [60, "1 hour"], [90, "1 h 30 min"], [120, "2 hours"], [180, "3 hours"]];
+  function toMin(hm) { var p = hm.split(":").map(Number); return p[0] * 60 + p[1]; }
+  function fromMin(n) { n = Math.max(0, Math.min(1439, n)); return pad(Math.floor(n / 60)) + ":" + pad(n % 60); }
+  function lenText(n) { return n < 60 ? n + " min" : (n % 60 ? Math.floor(n / 60) + " h " + (n % 60) + " min" : Math.floor(n / 60) + " h"); }
+  function overlaps(a, b) {
+    var as = toMin(a.time), bs = toMin(b.time), ae = as + (a.len || 0), be = bs + (b.len || 0);
+    return as === bs || (as < be && bs < ae);
+  }
+  function clashesFor(list) {
+    var m = {}, i, j;
+    for (i = 0; i < list.length; i++) for (j = i + 1; j < list.length; j++) {
+      if (overlaps(list[i], list[j])) {
+        (m[list[i].id] = m[list[i].id] || []).push(list[j].title);
+        (m[list[j].id] = m[list[j].id] || []).push(list[i].title);
+      }
+    }
+    return m;
+  }
+  function dayList() { return activeRoutine().filter(function (r) { return r.days.indexOf(ttDay) >= 0; }).sort(function (a, b) { return a.time.localeCompare(b.time); }); }
+  function moveRoutineTo(id, pos) {
+    var list = dayList(), r = list.find(function (x) { return x.id === id; });
+    if (!r) return;
+    var arr = list.filter(function (x) { return x.id !== id; });
+    pos = Math.max(0, Math.min(arr.length, pos));
+    var prev = arr[pos - 1], next = arr[pos], t, cur = toMin(r.time);
+    if (!prev && !next) return;
+    if ((!prev || cur >= toMin(prev.time)) && (!next || cur <= toMin(next.time))) return;
+    if (!prev) t = Math.max(0, toMin(next.time) - 15);
+    else if (!next) t = Math.min(1435, toMin(prev.time) + 30);
+    else { var a = toMin(prev.time), b = toMin(next.time); t = b - a >= 10 ? Math.round((a + b) / 10) * 5 : Math.floor((a + b) / 2); }
+    r.time = fromMin(t); scheduleSave(); renderTimetable();
+    toast("Moved to " + fmt(r.time) + ". It changes on every day this activity repeats.");
+  }
+  var drag = null;
+  function dragRows() { return Array.prototype.slice.call(document.querySelectorAll("#tt-list .row")); }
+  function dragClean() {
+    if (!drag) return;
+    drag.row.style.transform = ""; drag.row.classList.remove("dragging");
+    dragRows().forEach(function (r) { r.classList.remove("drop-before", "drop-after"); });
+    drag = null;
+  }
+  document.addEventListener("pointerdown", function (e) {
+    var g = e.target.closest && e.target.closest(".grab"); if (!g) return;
+    var row = g.closest(".row"); if (!row) return;
+    e.preventDefault();
+    drag = { id: g.dataset.id, row: row, pid: e.pointerId, startY: e.clientY, pos: null };
+    row.classList.add("dragging");
+    try { g.setPointerCapture(e.pointerId); } catch (x) {}
+  });
+  document.addEventListener("pointermove", function (e) {
+    if (!drag || e.pointerId !== drag.pid) return;
+    drag.row.style.transform = "translateY(" + (e.clientY - drag.startY) + "px)";
+    var rows = dragRows().filter(function (r) { return r !== drag.row; }), pos = rows.length, i;
+    for (i = 0; i < rows.length; i++) { var b = rows[i].getBoundingClientRect(); if (e.clientY < b.top + b.height / 2) { pos = i; break; } }
+    drag.pos = pos;
+    rows.forEach(function (r) { r.classList.remove("drop-before", "drop-after"); });
+    if (rows.length) rows[Math.min(pos, rows.length - 1)].classList.add(pos < rows.length ? "drop-before" : "drop-after");
+    if (e.clientY < 90) window.scrollBy(0, -12); else if (e.clientY > window.innerHeight - 140) window.scrollBy(0, 12);
+  });
+  document.addEventListener("pointerup", function (e) {
+    if (!drag || e.pointerId !== drag.pid) return;
+    var id = drag.id, pos = drag.pos;
+    dragClean();
+    if (pos !== null) moveRoutineTo(id, pos);
+  });
+  document.addEventListener("pointercancel", function () { dragClean(); });
+  document.addEventListener("keydown", function (e) {
+    var g = e.target.closest && e.target.closest(".grab");
+    if (!g || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+    e.preventDefault();
+    var idx = dragRows().findIndex(function (r) { return r.dataset.rid === g.dataset.id; });
+    moveRoutineTo(g.dataset.id, e.key === "ArrowUp" ? idx - 1 : idx + 1);
+    var ng = document.querySelector('.grab[data-id="' + g.dataset.id + '"]'); if (ng) ng.focus();
+  });
+
+
+  /* ---------- routing ---------- */
+  function route() {
+    var h = (location.hash || "").slice(1);
+    if (h === "dates") h = "calendar";
+    var ORDER = ["today", "timetable", "calendar", "study", "notes"], before = ORDER.indexOf(view), first = !window.__routed;
+    view = ORDER.indexOf(h) >= 0 ? h : "today";
+    render();
+    var dir = ORDER.indexOf(view) - before;
+    window.__routed = true;
+    try {
+      var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var vEl = $("#view");
+      if (!first && dir !== 0 && !calm && vEl.animate) vEl.animate([{ opacity: 0, transform: "translateX(" + (dir > 0 ? 34 : -34) + "px)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: "cubic-bezier(0.2, 0.85, 0.25, 1)" });
+    } catch (e) {}
+  }
+  window.addEventListener("hashchange", route);
+  applyAppearance(); route(); applyLangAll(); tick(); setInterval(tick, 10000);
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); }); }
+</script>
+</body>
+</html>
